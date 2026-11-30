@@ -20,4 +20,4 @@ MonoBehaviour:
   startupActivity: {fileID: 11400000, guid: cf70bd50dc77d044998089419db02d9c, type: 2}
   playerSpatialEntryPolicy: 0
   transitionGateMode: 30
-  description: One mission Route for all Activities. Primary and additional Route scenes are empty placeholders awaiting content definition.
+  description: Owns the mission environment and Route-level objects. Mission-wide UI/HUD is declared by Route Content.

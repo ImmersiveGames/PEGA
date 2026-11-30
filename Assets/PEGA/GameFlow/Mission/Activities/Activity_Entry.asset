@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.Authoring.ActivityAsset
   activityId: bd56d12735f74a62927ec731fea30a49
   activityName: Entrada
-  description: Placeholder Framework Activity. Scene and content profile are intentionally unassigned pending review.
+  description: Behavior remains a placeholder. Activity-owned scene content is declared by ActivityContent_Entry.
   playerParticipationProjectionMode: 0
   playerParticipationZeroParticipantPolicy: 0
   playerParticipationExplicitSlotProfiles: []
   playerParticipationRequirementLevel: 0
-  activityContentProfile: {fileID: 0}
+  activityContentProfile: {fileID: 11400000, guid: 62827efe06c43ba4fb1483b6ee62bab0, type: 2}
   playerRelocationPolicy: 0
   activityEntryReadinessPolicy: 0
   visualTransitionMode: 0

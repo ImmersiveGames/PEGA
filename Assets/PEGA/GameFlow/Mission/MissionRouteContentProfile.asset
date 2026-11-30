@@ -18,4 +18,4 @@ MonoBehaviour:
     scenePath: Assets/PEGA/GameFlow/Mission/Scenes/Route/MissionRouteContent.unity
     sceneName: MissionRouteContent
     requiredness: 0
-  description: References the empty Route Content scene placeholder; gameplay content will be authored later.
+  description: Contains the shared mission UI/HUD for this mission Route.
