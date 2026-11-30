@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e805368e6fad4f6cb05ad4e1cc4d5f1f, type: 3}
+  m_Name: PEGA_CameraOutput_Default
+  m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.CameraAuthoring.CameraOutputDefinition
+  stableId: eab65acba36d4bdabfb867a061a5b345
+  description: PEGA's single physical Camera Output. Its fixed fallback covers the application until a Player Camera Assignment is authored.

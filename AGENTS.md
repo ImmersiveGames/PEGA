@@ -17,7 +17,7 @@
 - Skills Unity/Base cujo escopo seja `Assets/_ImmersiveGames/NewScripts` não roteiam gameplay em `Assets/PEGA`; use-as apenas em trabalho explicitamente dentro do escopo Base 2.0/NewScripts/pipeline.
 - Use sempre a documentação e o contrato da versão oficial mais recente como referência para planejar integração. Registre a resolução atual do consumidor para saber o que já existe e consulte README/CHANGELOG para identificar migrações; diferença de versão, sozinha, não bloqueia card ou integração. Quando necessário, trate atualização da dependência e migração documentada como etapas da própria tarefa autorizada. Não pare por falta de um “mínimo de versão”.
 - Mudança de fonte do Immersive Framework exige tarefa separada no repositório dono e as skills instaladas `immersive-framework-package-general`, `immersive-framework-architecture-audit`, `immersive-framework-package-implementation` e, para Core/módulos, `immersive-framework-core-architecture`. Não copie skills globais ao PEGA.
-- Não execute build/import/testes Unity, Play Mode, smoke ou batchmode. Separe checagem estática de validação que requer Unity e liste as etapas manuais.
+- Use o Unity CLI (Unity.exe em batchmode ou ferramenta CLI equivalente) para authoring, importação, compilação e testes Edit Mode, Play Mode ou smoke dentro do escopo pedido. A autorização para usar o CLI é permanente. Se outra forma de operar o Editor estiver bloqueada, use o CLI. Gere builds somente quando solicitados. Registre separadamente a checagem estática e os resultados observados no Unity.
 
 ## Preservação de escopo e etapa
 

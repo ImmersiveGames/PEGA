@@ -6,40 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/FrameworkValidation/Scenes/FrameworkValidationScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/PEGA/Application/Scenes/PEGA_Startup.unity
+    guid: 963b16f837f19674bb3298f25d500a08
   - enabled: 1
-    path: Assets/FrameworkValidation/Scenes/FrameworkValidationPersistentScene.unity
-    guid: cc8ab7bf9a0ea5245846792185627a14
+    path: Assets/PEGA/Application/Scenes/PEGA_Persistent.unity
+    guid: 2d0bea2d2137f8e4f8759e9a18002026
   - enabled: 1
-    path: Assets/PEGA/Scenes/Proofs/MissionLifecycle/Routes/MissionProof_EntryRoute.unity
-    guid: b0000000000000000000000000000001
+    path: Assets/PEGA/GameFlow/Mission/Scenes/Route/MissionRoute.unity
+    guid: 370b56e3b55f86c44bd1a0797cf92c1a
   - enabled: 1
-    path: Assets/PEGA/Scenes/Proofs/MissionLifecycle/Activities/MissionProof_EntryActivityContent.unity
-    guid: b0000000000000000000000000000002
-  - enabled: 1
-    path: Assets/PEGA/Scenes/PersistentContent.unity
-    guid: b0000000000000000000000000000004
-  - enabled: 1
-    path: Assets/PEGA/Scenes/Proofs/MissionLifecycle/Routes/MissionProof_ActivityFlowRoute.unity
-    guid: 2ef19dd1be7055cc899b076cbea9e51d
-  - enabled: 1
-    path: Assets/PEGA/Scenes/Proofs/MissionLifecycle/Activities/MissionProof_AssaultContent.unity
-    guid: e974897120d557ce88e33a889fdf148a
-  - enabled: 1
-    path: Assets/PEGA/Scenes/Proofs/MissionLifecycle/Activities/MissionProof_DisputeContent.unity
-    guid: bc448dbb3a4757c2af455d9bff8b52f6
-  - enabled: 1
-    path: Assets/PEGA/Scenes/Proofs/MissionLifecycle/Activities/MissionProof_PreparationContent.unity
-    guid: 2d9d9385f65b411e86aac9f53502533e
-  - enabled: 1
-    path: Assets/PEGA/Scenes/RelicMissionRoute.unity
-    guid: 376823f52c78471daab9ccfc76af0185
-  - enabled: 1
-    path: Assets/PEGA/Scenes/MissionRoute.unity
-    guid: 4c95bd5d4d654402b9d5e868eb77c8ab
-  - enabled: 1
-    path: Assets/PEGA/Scenes/RelicMissionEntryActivity.unity
-    guid: 50cb9cba3fc14827983033e25f7e2572
-  m_configObjects:
-    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    path: Assets/PEGA/GameFlow/Mission/Scenes/Route/MissionRouteContent.unity
+    guid: d1a547787d7b9de4084f3e2d470c54f0
+  m_configObjects: {}
