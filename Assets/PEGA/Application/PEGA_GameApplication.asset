@@ -14,15 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.Authoring.GameApplicationAsset
   applicationName: PEGA
   startupRoute: {fileID: 11400000, guid: 45eaf482fb646994a8ae36dd1b338b3b, type: 2}
-  playerSessionEnabled: 0
-  defaultPlayerSessionProfile: {fileID: 0}
+  playerSessionEnabled: 1
+  defaultPlayerSessionProfile: {fileID: 11400000, guid: 4b7f2a25ac8ef0445a30c89b76990a34, type: 2}
   playerActorSelectionDuplicatePolicy: 10
   progressionSaveEnabled: 0
   defaultProgressionSaveProfile: {fileID: 0}
   cameraSession:
     outputPrefabs:
     - {fileID: 1840223866023455092, guid: 0067f399375876e4eb378ffe8b1efb08, type: 3}
-  startupCameraAssignments: []
+  startupCameraAssignments:
+  - {fileID: 11400000, guid: 829ea36b4af34236bccf30a688fb3555, type: 2}
   persistentContent:
     scenePath: Assets/PEGA/Application/Scenes/PEGA_Persistent.unity
     sceneName: PEGA_Persistent

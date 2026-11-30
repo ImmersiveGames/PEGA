@@ -15,10 +15,11 @@ MonoBehaviour:
   activityId: f3a7d55b3d2241d282c7278691e0b8f1
   activityName: "Prepara\xE7\xE3o"
   description: Behavior remains a placeholder. Activity-owned scene content is declared by ActivityContent_Preparation.
-  playerParticipationProjectionMode: 0
+  playerParticipationProjectionMode: 20
   playerParticipationZeroParticipantPolicy: 0
-  playerParticipationExplicitSlotProfiles: []
-  playerParticipationRequirementLevel: 0
+  playerParticipationExplicitSlotProfiles:
+  - {fileID: 11400000, guid: 28346559595130f49b3066530d488497, type: 2}
+  playerParticipationRequirementLevel: 30
   activityContentProfile: {fileID: 11400000, guid: 97a047462408fcc429dc15f0fcf4b6ab, type: 2}
   playerRelocationPolicy: 0
   activityEntryReadinessPolicy: 0
