@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: 00_visual
   m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.Actors.ActorCompositionPartAsset
   key: visual
-  prefab: {fileID: 919132149155446097, guid: 4edc9b2d6036a4e4789836a61d02e3af, type: 3}
+  prefab: {fileID: 475436090046583626, guid: 1dd03323392bfd8469f9ff10de094812, type: 3}
   dependencies: []

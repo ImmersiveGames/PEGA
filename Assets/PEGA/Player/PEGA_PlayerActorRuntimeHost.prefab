@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 894620718981888020}
+  - component: {fileID: 4585185771478179970}
   m_Layer: 0
   m_Name: VisualContentMount
   m_TagString: Untagged
@@ -31,6 +32,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 204453196786921340}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4585185771478179970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4759375375125021600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1e08fe25f8265c4fb8b7bc6c6b33c07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Presentation.Actor.PegaActorLocomotionAnimator
+  movementThresholdMetersPerSecond: 0.1
 --- !u!1 &7563429462312217474
 GameObject:
   m_ObjectHideFlags: 0
@@ -43,6 +57,11 @@ GameObject:
   - component: {fileID: 4223978528017408317}
   - component: {fileID: 4995692766354609475}
   - component: {fileID: 535396514782992018}
+  - component: {fileID: 1644165933441703345}
+  - component: {fileID: 4933840878633426605}
+  - component: {fileID: 6378229008911760323}
+  - component: {fileID: 292519528217743532}
+  - component: {fileID: 8187494737997243910}
   m_Layer: 0
   m_Name: PEGA_PlayerActorRuntimeHost
   m_TagString: Untagged
@@ -113,6 +132,97 @@ MonoBehaviour:
   m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.PlayerParticipation.PlayerActorRuntimeHost
   playerActorDeclaration: {fileID: 4223978528017408317}
   presentationMount: {fileID: 894620718981888020}
+--- !u!143 &1644165933441703345
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2
+  m_Radius: 0.5
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &4933840878633426605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 390f1d653bee4a0dbc17dce425c59eaa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.PlayerParticipation.PlayerGameplayInputReader
+--- !u!114 &6378229008911760323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33f064e2022a49fc96f9cb3d6a5b3ab8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Actors.Runtime.PegaActorParticipationState
+--- !u!114 &292519528217743532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b2a12a820c343d2b49e6da48ce17cb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Movement.Player.PegaPlayerMovementIntentSource
+  moveAction: {fileID: 11400000, guid: d580e5476d5e6be40a8f4542738c03f4, type: 2}
+  additionalMoveDeadzone: 0
+  analogResponseExponent: 1
+--- !u!114 &8187494737997243910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 724481bb75bd4769af20d6fbf4b04cd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Movement.Actor.PegaActorMovementMechanic
+  intentSource: {fileID: 292519528217743532}
+  maxSpeed: 6
+  pursuitSpeed: 0
+  acceleration: 8
+  deceleration: 8
+  minimumTurnAnalysisSpeed: 0.5
+  closedCurveStartAngleDegrees: 25
+  closedCurveFullAngleDegrees: 100
+  reversalStartAngleDegrees: 145
+  smoothCurveResponseAcceleration: 16
+  closedCurveResponseAcceleration: 18
+  reversalResponseAcceleration: 20
+  closedCurveSpeedRetention: 0.9
+  reversalBrakingAcceleration: 8
+  rotationSpeed: 420
 --- !u!1 &8403981895630287029
 GameObject:
   m_ObjectHideFlags: 0

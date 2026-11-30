@@ -26,7 +26,103 @@ MonoBehaviour:
       m_SingletonActionBindings: []
       m_Flags: 1
       m_Priority: 0
-    m_Bindings: []
+    m_Bindings:
+    - m_Name: 2DVector
+      m_Id: 3b17bfba-0166-402b-8620-ef94e9b3ff5a
+      m_Path: 2DVector
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 4
+    - m_Name: Up
+      m_Id: 75895bb7-6695-42f2-a4a5-8f301006b1be
+      m_Path: <Keyboard>/w
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: Keyboard
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: Down
+      m_Id: 490d9bcc-c698-426c-bc1b-f809fc9816f4
+      m_Path: <Keyboard>/s
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: Keyboard
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: Left
+      m_Id: caaf54b9-8213-490f-9071-c7e80fd6968d
+      m_Path: <Keyboard>/a
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: Keyboard
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: Right
+      m_Id: d6b2d422-3022-4b32-878f-5385b89a3f2a
+      m_Path: <Keyboard>/d
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: Keyboard
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: 2DVector
+      m_Id: b3db91a2-8118-4c8e-87be-fef7fbaf7b54
+      m_Path: 2DVector
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 4
+    - m_Name: Up
+      m_Id: 9fd161d3-a894-4e1b-8337-d842bbb562e3
+      m_Path: <Keyboard>/upArrow
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: Keyboard
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: Down
+      m_Id: a2113ba8-43d6-443f-a0a5-f3417cd5a234
+      m_Path: <Keyboard>/downArrow
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: Keyboard
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: Left
+      m_Id: 6a6562a6-7222-46c9-9228-3e832ae0d363
+      m_Path: <Keyboard>/leftArrow
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: Keyboard
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: Right
+      m_Id: 2b893e7f-7187-45a3-8a22-4ac4e812d0bd
+      m_Path: <Keyboard>/rightArrow
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: Keyboard
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: 
+      m_Id: 6865f5d2-8459-474f-9521-ef5a3d179019
+      m_Path: <Gamepad>/leftStick
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: Gamepad
+      m_Action: Move
+      m_Flags: 0
+    - m_Name: 
+      m_Id: 10a866a0-a4fd-44f0-8d62-ea15a1aa12f3
+      m_Path: <Gamepad>/dpad
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: Gamepad
+      m_Action: Move
+      m_Flags: 0
   m_ControlSchemes:
   - m_Name: Keyboard
     m_BindingGroup: Keyboard
