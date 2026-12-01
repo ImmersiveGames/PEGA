@@ -2,6 +2,7 @@
   "dependencies": {
     "com.immersive.framework": "file:../../ImmersivePackages/com.immersive.framework",
     "com.immersive.composition": "file:../../ImmersivePackages/com.immersive.composition",
+    "com.immersivegames.face-system": "https://github.com/ImmersiveGames/com.immersivegames.face-system.git",
     "com.unity.cinemachine": "6.6.0",
     "com.unity.collab-proxy": "2.14.0",
     "com.unity.ide.rider": "3.1.0",

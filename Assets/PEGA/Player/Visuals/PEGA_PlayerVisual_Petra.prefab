@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6787729169953162182}
+  - component: {fileID: 4692708365059718174}
   m_Layer: 0
   m_Name: PEGA_PlayerVisual_Petra
   m_TagString: Untagged
@@ -32,6 +33,31 @@ Transform:
   - {fileID: 4882785051690421104}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4692708365059718174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 475436090046583626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f08b9b39da1bbc4790d818ac03dd29c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: ImmersiveGames.FaceSystem.Runtime::ImmersiveGames.FaceSystem.FaceController
+  debugLogging: 0
+  trackBindings:
+  - trackId: eyes
+    targetRenderer: {fileID: 329196252600202405}
+    materialIndex: 0
+  - trackId: mouth
+    targetRenderer: {fileID: 3710129428128592111}
+    materialIndex: 0
+  defaultState: {fileID: 11400000, guid: 7ea5804574bcf8b42b916f7a8f66f397, type: 2}
+  states:
+  - {fileID: 11400000, guid: 7ea5804574bcf8b42b916f7a8f66f397, type: 2}
+  animations:
+  - {fileID: 11400000, guid: 218d8ae7b8cb6dd479eaaa2dc36bb6bd, type: 2}
 --- !u!1001 &4920633801063083163
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -97,6 +123,16 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4edc9b2d6036a4e4789836a61d02e3af, type: 3}
+--- !u!137 &329196252600202405 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4672502619908528190, guid: 4edc9b2d6036a4e4789836a61d02e3af, type: 3}
+  m_PrefabInstance: {fileID: 4920633801063083163}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &3710129428128592111 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8589663364219067508, guid: 4edc9b2d6036a4e4789836a61d02e3af, type: 3}
+  m_PrefabInstance: {fileID: 4920633801063083163}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4882785051690421104 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4edc9b2d6036a4e4789836a61d02e3af, type: 3}

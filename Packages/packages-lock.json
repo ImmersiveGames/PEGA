@@ -26,6 +26,13 @@
         "com.unity.ugui": "2.6.0"
       }
     },
+    "com.immersivegames.face-system": {
+      "version": "https://github.com/ImmersiveGames/com.immersivegames.face-system.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "66c0ae7d977466ec98abed1bb9703c9ec2bf6266"
+    },
     "com.immersive.logging": {
       "version": "0.2.4",
       "depth": 1,
