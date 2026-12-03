@@ -7,11 +7,10 @@
       "dependencies": {}
     },
     "com.immersive.foundation": {
-      "version": "0.2.3",
-      "depth": 1,
-      "source": "registry",
-      "dependencies": {},
-      "url": "https://package.openupm.com"
+      "version": "file:../../ImmersivePackages/com.immersive.foundation",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {}
     },
     "com.immersive.framework": {
       "version": "file:../../ImmersivePackages/com.immersive.framework",

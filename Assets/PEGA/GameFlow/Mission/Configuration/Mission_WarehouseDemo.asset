@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f8f0050a9f917f4faf7338c1b44f7b1, type: 3}
+  m_Name: Mission_WarehouseDemo
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.GameFlow.Mission.PegaMissionDefinition
+  missionId: pega.mission.warehouse.demo
+  displayName: "Armaz\xE9m \u2014 Demo"
+  preparationDurationSeconds: 5
+  assaultDurationSeconds: 600
+  escapeDurationSeconds: 5
+  preparationActivity: {fileID: 11400000, guid: d02e678ba50af1544a79ffc9d2e735b2, type: 2}
+  assaultActivity: {fileID: 11400000, guid: af6567def065b1b41bd4ae4f873d8dba, type: 2}
+  escapeActivity: {fileID: 11400000, guid: ea9f54dfc5c1dc847991946dd371b5df, type: 2}
+  resultsActivity: {fileID: 11400000, guid: e1c01bb6904761044942073722ed5c05, type: 2}

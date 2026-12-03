@@ -175,6 +175,7 @@ namespace PEGA.Movement.Actor
         private MonoBehaviour _intentSourceBehaviour;
         private CharacterController _characterController;
         private PegaActorParticipationState _participationState;
+        private PegaActorCombatState _combatState;
         private Vector3 _moveDirection;
         private float _moveMagnitude;
         private Vector3 _currentVelocity;
@@ -191,7 +192,8 @@ namespace PEGA.Movement.Actor
 
         public Vector3 CurrentPlanarVelocity => _currentVelocity;
 
-        public bool HasCurrentMoveIntent => _isConfigured && HasValidMoveInput();
+        public bool HasCurrentMoveIntent =>
+            _isConfigured && (_combatState == null || _combatState.CanMove) && HasValidMoveInput();
 
         public Vector3 CurrentMoveDirection => HasCurrentMoveIntent ? _moveDirection : Vector3.zero;
 
@@ -236,6 +238,7 @@ namespace PEGA.Movement.Actor
             _intentSource = intentSource as IPegaPlanarMovementIntentSource;
             _characterController = GetComponent<CharacterController>();
             _participationState = GetComponent<PegaActorParticipationState>();
+            _combatState = GetComponent<PegaActorCombatState>();
             _isConfigured = ValidateConfiguration();
             if (!_isConfigured)
             {
@@ -275,7 +278,14 @@ namespace PEGA.Movement.Actor
             {
                 return;
             }
-if (!_intentSourceBehaviour.isActiveAndEnabled ||
+
+            if (_combatState != null && !_combatState.CanMove)
+            {
+                StopPlanarMovement(Time.deltaTime);
+                return;
+            }
+
+            if (!_intentSourceBehaviour.isActiveAndEnabled ||
                 !_intentSource.TryGetIntent(Time.deltaTime, out PegaPlanarMovementIntent intent))
             {
                 _moveDirection = Vector3.zero;
@@ -724,3 +734,5 @@ if (!_intentSourceBehaviour.isActiveAndEnabled ||
             !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
+
+

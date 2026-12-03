@@ -43,7 +43,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1e08fe25f8265c4fb8b7bc6c6b33c07, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Presentation.Actor.PegaActorLocomotionAnimator
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Presentation.Actor.PegaActorAnimationPresenter
   movementThresholdMetersPerSecond: 0.1
 --- !u!1 &7563429462312217474
 GameObject:
@@ -60,8 +60,11 @@ GameObject:
   - component: {fileID: 1644165933441703345}
   - component: {fileID: 4933840878633426605}
   - component: {fileID: 6378229008911760323}
+  - component: {fileID: 9000000000000000111}
   - component: {fileID: 292519528217743532}
   - component: {fileID: 8187494737997243910}
+  - component: {fileID: 8844112300012345671}
+  - component: {fileID: 7654321098876543210}
   m_Layer: 0
   m_Name: PEGA_PlayerActorRuntimeHost
   m_TagString: Untagged
@@ -181,6 +184,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33f064e2022a49fc96f9cb3d6a5b3ab8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Actors.Runtime.PegaActorParticipationState
+--- !u!114 &9000000000000000111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c4816ea4134be5a92b9f081b23c7d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Actors.Runtime.PegaActorCombatState
+  attackCapacity: 1
+  resistance: 1
+  incapacitationDurationSeconds: 3
+  recoveryProtectionDurationSeconds: 0.8
+  showTargetHitAreaWhenUnselected: 1
 --- !u!114 &292519528217743532
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -193,7 +213,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b2a12a820c343d2b49e6da48ce17cb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Movement.Player.PegaPlayerMovementIntentSource
-  moveAction: {fileID: 11400000, guid: d580e5476d5e6be40a8f4542738c03f4, type: 2}
+  moveActionName: Move
   additionalMoveDeadzone: 0
   analogResponseExponent: 1
 --- !u!114 &8187494737997243910
@@ -223,6 +243,39 @@ MonoBehaviour:
   closedCurveSpeedRetention: 0.9
   reversalBrakingAcceleration: 8
   rotationSpeed: 420
+--- !u!114 &8844112300012345671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a9fd06f19f64d9f902ac9417e9ac321, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Attacks.Runtime.Player.PegaPlayerAttackIntentSource
+  attackActionName: Attack
+--- !u!114 &7654321098876543210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf0e53e93444bb0a0b956bc99df7381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Attacks.Runtime.PegaActorAttackMechanic
+  intentSource: {fileID: 8844112300012345671}
+  attackReachMeters: 1.25
+  frontToleranceDegrees: 55
+  fallbackAttackLockDurationSeconds: 0.75
+  maximumAnimationDrivenLockSeconds: 2.5
+  knockbackDistanceMeters: 0.45
+  knockbackDurationSeconds: 0.2
+  showRegionWhenUnselected: 1
 --- !u!1 &8403981895630287029
 GameObject:
   m_ObjectHideFlags: 0
@@ -254,3 +307,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 204453196786921340}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+
+
+
+

@@ -15,10 +15,11 @@ MonoBehaviour:
   activityId: c65616d009644d5b934096ef17a33aaf
   activityName: Fuga
   description: Behavior remains a placeholder. Activity-owned scene content is declared by ActivityContent_Escape.
-  playerParticipationProjectionMode: 0
+  playerParticipationProjectionMode: 20
   playerParticipationZeroParticipantPolicy: 0
-  playerParticipationExplicitSlotProfiles: []
-  playerParticipationRequirementLevel: 0
+  playerParticipationExplicitSlotProfiles:
+  - {fileID: 11400000, guid: 28346559595130f49b3066530d488497, type: 2}
+  playerParticipationRequirementLevel: 40
   activityContentProfile: {fileID: 11400000, guid: 73707bdaf8227ef459327bedda7dc4c9, type: 2}
   playerRelocationPolicy: 0
   activityEntryReadinessPolicy: 0

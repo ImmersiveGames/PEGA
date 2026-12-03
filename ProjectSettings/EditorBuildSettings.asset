@@ -32,4 +32,5 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/PEGA/GameFlow/Mission/Scenes/Activities/Activity_ResultsContent.unity
     guid: 9b9a2100469d9df48985a05c1eb28336
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 76823b0dce97bc14fad377c6e99336d3, type: 3}

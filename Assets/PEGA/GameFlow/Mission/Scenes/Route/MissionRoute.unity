@@ -132,7 +132,7 @@ GameObject:
   - component: {fileID: 149020814}
   - component: {fileID: 149020813}
   m_Layer: 0
-  m_Name: Walls (15)
+  m_Name: Hallways
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -147,8 +147,8 @@ Transform:
   m_GameObject: {fileID: 149020811}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -12, y: 5, z: -219.7}
-  m_LocalScale: {x: 220, y: 10, z: 20}
+  m_LocalPosition: {x: -2.0159998, y: 1.5, z: -40.991997}
+  m_LocalScale: {x: 36.959995, y: 3, z: 3.3599997}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -244,7 +244,7 @@ GameObject:
   - component: {fileID: 272056927}
   - component: {fileID: 272056926}
   m_Layer: 0
-  m_Name: Walls (12)
+  m_Name: Obstacles
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -259,8 +259,8 @@ Transform:
   m_GameObject: {fileID: 272056924}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -200.4, y: 5, z: 126.5}
-  m_LocalScale: {x: 100, y: 10, z: 5}
+  m_LocalPosition: {x: -33.667194, y: 1.5, z: 21.251997}
+  m_LocalScale: {x: 16.8, y: 3, z: 0.8399999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -356,7 +356,7 @@ GameObject:
   - component: {fileID: 283866513}
   - component: {fileID: 283866512}
   m_Layer: 0
-  m_Name: Walls (7)
+  m_Name: MiddleWalls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -371,8 +371,8 @@ Transform:
   m_GameObject: {fileID: 283866510}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 25, y: 5, z: -150}
-  m_LocalScale: {x: 350, y: 10, z: 5}
+  m_LocalPosition: {x: 4.2, y: 1.5, z: -25.199997}
+  m_LocalScale: {x: 58.799995, y: 3, z: 0.8399999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -468,7 +468,7 @@ GameObject:
   - component: {fileID: 314606498}
   - component: {fileID: 314606497}
   m_Layer: 0
-  m_Name: Walls (11)
+  m_Name: Obstacles
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -483,8 +483,8 @@ Transform:
   m_GameObject: {fileID: 314606495}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -249.7, y: 5, z: 63.5}
-  m_LocalScale: {x: 100, y: 10, z: 5}
+  m_LocalPosition: {x: -41.949596, y: 1.5, z: 10.667999}
+  m_LocalScale: {x: 16.8, y: 3, z: 0.8399999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -580,7 +580,7 @@ GameObject:
   - component: {fileID: 359532348}
   - component: {fileID: 359532347}
   m_Layer: 0
-  m_Name: Walls (4)
+  m_Name: MiddleWalls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -595,8 +595,8 @@ Transform:
   m_GameObject: {fileID: 359532345}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 200.8, y: 5, z: 0}
-  m_LocalScale: {x: 5, y: 10, z: 400}
+  m_LocalPosition: {x: 33.734398, y: 1.5, z: 0}
+  m_LocalScale: {x: 0.8399999, y: 3, z: 67.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -692,7 +692,7 @@ GameObject:
   - component: {fileID: 378697082}
   - component: {fileID: 378697081}
   m_Layer: 0
-  m_Name: Walls (1)
+  m_Name: InnerWalls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -707,8 +707,8 @@ Transform:
   m_GameObject: {fileID: 378697079}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 5, z: -100}
-  m_LocalScale: {x: 200, y: 10, z: 5}
+  m_LocalPosition: {x: 0, y: 1.5, z: -16.8}
+  m_LocalScale: {x: 33.6, y: 3, z: 0.8399999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -838,7 +838,7 @@ GameObject:
   - component: {fileID: 438862525}
   - component: {fileID: 438862524}
   m_Layer: 0
-  m_Name: Walls (2)
+  m_Name: External Walls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -853,8 +853,8 @@ Transform:
   m_GameObject: {fileID: 438862522}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -300, y: 5, z: 0}
-  m_LocalScale: {x: 5, y: 10, z: 600}
+  m_LocalPosition: {x: -50, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 3, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 788500891}
@@ -950,7 +950,7 @@ GameObject:
   - component: {fileID: 466859420}
   - component: {fileID: 466859419}
   m_Layer: 0
-  m_Name: Walls (3)
+  m_Name: InnerWalls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -965,8 +965,8 @@ Transform:
   m_GameObject: {fileID: 466859417}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 100, y: 5, z: 0}
-  m_LocalScale: {x: 5, y: 10, z: 200}
+  m_LocalPosition: {x: 16.8, y: 1.5, z: 0}
+  m_LocalScale: {x: 0.8399999, y: 3, z: 33.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -1062,7 +1062,7 @@ GameObject:
   - component: {fileID: 506152109}
   - component: {fileID: 506152108}
   m_Layer: 0
-  m_Name: Walls (9)
+  m_Name: Obstacles
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1077,8 +1077,8 @@ Transform:
   m_GameObject: {fileID: 506152106}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -249.9, y: 5, z: -50}
-  m_LocalScale: {x: 100, y: 10, z: 5}
+  m_LocalPosition: {x: -41.983196, y: 1.5, z: -8.4}
+  m_LocalScale: {x: 16.8, y: 3, z: 0.8399999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -1174,7 +1174,7 @@ GameObject:
   - component: {fileID: 585180974}
   - component: {fileID: 585180973}
   m_Layer: 0
-  m_Name: Walls (8)
+  m_Name: MiddleWalls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1189,8 +1189,8 @@ Transform:
   m_GameObject: {fileID: 585180971}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 5, z: 201.3}
-  m_LocalScale: {x: 300, y: 10, z: 5}
+  m_LocalPosition: {x: 0, y: 1.5, z: 33.818398}
+  m_LocalScale: {x: 50.399994, y: 3, z: 0.8399999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -1302,7 +1302,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 60, y: 1, z: 60}
+  m_LocalScale: {x: 10, y: 1, z: 10}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 385060049}
@@ -1399,7 +1399,7 @@ GameObject:
   - component: {fileID: 722325035}
   - component: {fileID: 722325034}
   m_Layer: 0
-  m_Name: Walls (5)
+  m_Name: MiddleWalls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1414,8 +1414,8 @@ Transform:
   m_GameObject: {fileID: 722325032}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 60, y: 5, z: -200}
-  m_LocalScale: {x: 280, y: 10, z: 5}
+  m_LocalPosition: {x: 10.079999, y: 1.5, z: -33.6}
+  m_LocalScale: {x: 47.039993, y: 3, z: 0.8399999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -1528,21 +1528,21 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1742258642}
-  - {fileID: 922696667}
-  - {fileID: 149020812}
-  - {fileID: 506152107}
-  - {fileID: 883217857}
-  - {fileID: 816955960}
-  - {fileID: 314606496}
-  - {fileID: 272056925}
-  - {fileID: 585180972}
   - {fileID: 378697080}
-  - {fileID: 283866511}
-  - {fileID: 722325033}
   - {fileID: 1312775962}
   - {fileID: 466859418}
+  - {fileID: 585180972}
+  - {fileID: 283866511}
   - {fileID: 968901541}
   - {fileID: 359532346}
+  - {fileID: 722325033}
+  - {fileID: 816955960}
+  - {fileID: 506152107}
+  - {fileID: 883217857}
+  - {fileID: 314606496}
+  - {fileID: 272056925}
+  - {fileID: 922696667}
+  - {fileID: 149020812}
   m_Father: {fileID: 385060049}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &788500890
@@ -1593,7 +1593,7 @@ GameObject:
   - component: {fileID: 816955962}
   - component: {fileID: 816955961}
   m_Layer: 0
-  m_Name: Walls (14)
+  m_Name: MiddleWalls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1608,8 +1608,8 @@ Transform:
   m_GameObject: {fileID: 816955959}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 252.7, y: 5, z: 101}
-  m_LocalScale: {x: 100, y: 10, z: 5}
+  m_LocalPosition: {x: 42.453594, y: 1.5, z: 16.967999}
+  m_LocalScale: {x: 16.8, y: 3, z: 0.8399999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -1705,7 +1705,7 @@ GameObject:
   - component: {fileID: 883217859}
   - component: {fileID: 883217858}
   m_Layer: 0
-  m_Name: Walls (10)
+  m_Name: Obstacles
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1720,8 +1720,8 @@ Transform:
   m_GameObject: {fileID: 883217856}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -198.8, y: 5, z: 5.3}
-  m_LocalScale: {x: 100, y: 10, z: 5}
+  m_LocalPosition: {x: -33.398396, y: 1.5, z: 0.89039993}
+  m_LocalScale: {x: 16.8, y: 3, z: 0.8399999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -1817,7 +1817,7 @@ GameObject:
   - component: {fileID: 922696669}
   - component: {fileID: 922696668}
   m_Layer: 0
-  m_Name: Walls (13)
+  m_Name: Hallways
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1832,8 +1832,8 @@ Transform:
   m_GameObject: {fileID: 922696666}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -12, y: 5, z: 246.7}
-  m_LocalScale: {x: 220, y: 10, z: 30}
+  m_LocalPosition: {x: -2.0159998, y: 1.5, z: 41.445595}
+  m_LocalScale: {x: 36.959995, y: 3, z: 5.0399995}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -1929,7 +1929,7 @@ GameObject:
   - component: {fileID: 968901543}
   - component: {fileID: 968901542}
   m_Layer: 0
-  m_Name: Walls (6)
+  m_Name: MiddleWalls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1944,8 +1944,8 @@ Transform:
   m_GameObject: {fileID: 968901540}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -150, y: 5, z: 0}
-  m_LocalScale: {x: 5, y: 10, z: 400}
+  m_LocalPosition: {x: -25.199997, y: 1.5, z: 0}
+  m_LocalScale: {x: 0.8399999, y: 3, z: 67.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -2041,7 +2041,7 @@ GameObject:
   - component: {fileID: 1149654765}
   - component: {fileID: 1149654764}
   m_Layer: 0
-  m_Name: Walls (1)
+  m_Name: External Walls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2056,8 +2056,8 @@ Transform:
   m_GameObject: {fileID: 1149654762}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 5, z: -300}
-  m_LocalScale: {x: 600, y: 10, z: 5}
+  m_LocalPosition: {x: 0, y: 1.5, z: -50}
+  m_LocalScale: {x: 100, y: 3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 788500891}
@@ -2153,7 +2153,7 @@ GameObject:
   - component: {fileID: 1312775964}
   - component: {fileID: 1312775963}
   m_Layer: 0
-  m_Name: Walls (2)
+  m_Name: InnerWalls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2168,8 +2168,8 @@ Transform:
   m_GameObject: {fileID: 1312775961}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -100, y: 5, z: 25}
-  m_LocalScale: {x: 5, y: 10, z: 150}
+  m_LocalPosition: {x: -16.8, y: 1.5, z: 4.2}
+  m_LocalScale: {x: 0.8399999, y: 3, z: 25.199997}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -2265,7 +2265,7 @@ GameObject:
   - component: {fileID: 1742258644}
   - component: {fileID: 1742258643}
   m_Layer: 0
-  m_Name: Walls
+  m_Name: InnerWalls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2280,8 +2280,8 @@ Transform:
   m_GameObject: {fileID: 1742258641}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -12, y: 5, z: 100}
-  m_LocalScale: {x: 220, y: 10, z: 5}
+  m_LocalPosition: {x: -2.0159998, y: 1.5, z: 16.8}
+  m_LocalScale: {x: 36.959995, y: 3, z: 0.8399999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 752132002}
@@ -2377,7 +2377,7 @@ GameObject:
   - component: {fileID: 1795267822}
   - component: {fileID: 1795267821}
   m_Layer: 0
-  m_Name: Walls
+  m_Name: External Walls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2392,8 +2392,8 @@ Transform:
   m_GameObject: {fileID: 1795267819}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 5, z: 300}
-  m_LocalScale: {x: 600, y: 10, z: 5}
+  m_LocalPosition: {x: 0, y: 1.5, z: 50}
+  m_LocalScale: {x: 100, y: 3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 788500891}
@@ -2489,7 +2489,7 @@ GameObject:
   - component: {fileID: 1927736237}
   - component: {fileID: 1927736236}
   m_Layer: 0
-  m_Name: Walls (3)
+  m_Name: External Walls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2504,8 +2504,8 @@ Transform:
   m_GameObject: {fileID: 1927736234}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 300, y: 5, z: 0}
-  m_LocalScale: {x: 5, y: 10, z: 600}
+  m_LocalPosition: {x: 50, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 3, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 788500891}

@@ -20,4 +20,5 @@ MonoBehaviour:
     requiredness: 10
     loadMode: 0
     releasePolicy: 0
+    activationPolicy: 1
   description: Placeholder content scene owned by the Fuga Activity.

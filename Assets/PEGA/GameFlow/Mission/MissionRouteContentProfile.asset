@@ -17,5 +17,5 @@ MonoBehaviour:
   - contentId: pega.mission.route-content
     scenePath: Assets/PEGA/GameFlow/Mission/Scenes/Route/MissionRouteContent.unity
     sceneName: MissionRouteContent
-    requiredness: 0
-  description: Contains the shared mission UI/HUD for this mission Route.
+    requiredness: 10
+  description: Contains the required mission-wide HUD and Route-scoped mission flow runtime.
