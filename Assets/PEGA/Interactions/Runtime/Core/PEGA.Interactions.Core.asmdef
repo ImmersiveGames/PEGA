@@ -1,0 +1,16 @@
+{
+  "name": "PEGA.Interactions.Core",
+  "rootNamespace": "PEGA.Interactions.Core",
+  "references": [
+    "Immersive.Framework.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

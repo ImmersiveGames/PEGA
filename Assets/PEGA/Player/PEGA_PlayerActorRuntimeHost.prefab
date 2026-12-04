@@ -65,6 +65,12 @@ GameObject:
   - component: {fileID: 8187494737997243910}
   - component: {fileID: 8844112300012345671}
   - component: {fileID: 7654321098876543210}
+  - component: {fileID: 7747937112173118028}
+  - component: {fileID: 3234478608944802830}
+  - component: {fileID: 4396369778500782475}
+  - component: {fileID: 8210807965913793851}
+  - component: {fileID: 4234279726277769528}
+  - component: {fileID: 8126857660691243587}
   m_Layer: 0
   m_Name: PEGA_PlayerActorRuntimeHost
   m_TagString: Untagged
@@ -279,6 +285,98 @@ MonoBehaviour:
   knockbackDurationSeconds: 0.2
   showRegionWhenUnselected: 1
   impactDebugDisplayDurationSeconds: 1.5
+--- !u!114 &7747937112173118028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 435fa03258ef6fc48a38f857fcbe6ee3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Interactions.Runtime.PegaActorPhysicalInventory
+  capacity: 5
+  carriedItemAnchorOffset: {x: 0, y: 1.15, z: 0}
+  carriedItemSpacingMeters: 0.25
+--- !u!114 &3234478608944802830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b792ccae17acc42824ed731d29b41c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Interactions.Runtime.Actor.PEGAActorObjectInteractionMechanic
+  participant: 1
+--- !u!114 &4396369778500782475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e09fa4d26ce022d48bcd8a1e31952f50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Player.Perception.PegaPlayerObjectEntryDiscoverySource
+  forwardDepthMeters: 2.5
+  lateralHalfWidthMeters: 0.8
+  verticalReachAboveMeters: 1.5
+  verticalReachBelowMeters: 1
+  candidateLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  triggerPolicy: 1
+  showGeometryWhenUnselected: 0
+--- !u!114 &8210807965913793851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c26ac5a08159904bbafaffb7b593fa5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Selection.Player.PegaPlayerObjectEntrySelectionSource
+  selectionReachMeters: 2.25
+  closeTieToleranceMeters: 0.05
+  obstructionLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  showGeometryWhenUnselected: 0
+--- !u!114 &4234279726277769528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7b8c715d31da2a4bb2d4188270ed8b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Presentation.Player.PEGAPlayerSelectionFeedbackPresenter
+--- !u!114 &8126857660691243587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563429462312217474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b39c094c96e35b546a72abde13ec03e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Interactions.Runtime.Player.PEGAPlayerObjectEntryInteractionIntentSource
+  interactAction: {fileID: 11400000, guid: 62729b77939d91b4f846e6707156ad2a, type: 2}
 --- !u!1 &8403981895630287029
 GameObject:
   m_ObjectHideFlags: 0
