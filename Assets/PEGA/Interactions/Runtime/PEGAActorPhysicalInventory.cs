@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using Immersive.Framework.Actors;
 using Immersive.Framework.ObjectEntry;
+using Immersive.Logging.Loggers;
+using Immersive.Logging.Records;
+using PEGA.Actors.Runtime;
+using PEGA.Diagnostics;
 using PEGA.Interactions.Core;
 using PEGA.Interactions.Runtime.ObjectEntry;
 using UnityEngine;
@@ -13,6 +17,8 @@ namespace PEGA.Interactions.Runtime
     [AddComponentMenu("PEGA/Actors/Physical Inventory")]
     public sealed class PegaActorPhysicalInventory : MonoBehaviour
     {
+        private const string LogCategory = "PEGA.Gameplay.Inventory";
+
         private struct SlotReservation
         {
             public PegaObjectInteractionAction Action;
@@ -31,11 +37,25 @@ namespace PEGA.Interactions.Runtime
         [Tooltip("Spacing between displayed carried items (m).")]
         private float carriedItemSpacingMeters = 0.25f;
 
+        [SerializeField, Min(0f)]
+        [Tooltip("Upward launch speed when carried items are dropped by an impact (m/s).")]
+        private float dropVerticalSpeedMetersPerSecond = 4f;
+
+        [SerializeField, Min(0f)]
+        [Tooltip("Horizontal launch speed used to spread dropped items around the Actor (m/s).")]
+        private float dropHorizontalSpeedMetersPerSecond = 2.5f;
+
+        [SerializeField, Min(0f)]
+        [Tooltip("Angular speed applied to each dropped item's Rigidbody (degrees/s).")]
+        private float dropSpinSpeedDegreesPerSecond = 720f;
+
         private readonly List<PegaObjectEntryPhysicalItem> _items =
             new List<PegaObjectEntryPhysicalItem>();
         private readonly Dictionary<long, SlotReservation> _slotReservations =
             new Dictionary<long, SlotReservation>();
         private IReadOnlyList<PegaObjectEntryPhysicalItem> _itemsView;
+        private PegaActorCombatState _combatState;
+        private ScopedLogger _log;
 
         public int Capacity => capacity;
         public int Count
@@ -58,6 +78,115 @@ namespace PEGA.Interactions.Runtime
                 _itemsView ??= _items.AsReadOnly();
                 return _itemsView;
             }
+        }
+
+        private void OnEnable()
+        {
+            _combatState = GetComponent<PegaActorCombatState>();
+            if (_combatState != null)
+            {
+                _combatState.ImpactReceived += HandleImpactReceived;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_combatState != null)
+            {
+                _combatState.ImpactReceived -= HandleImpactReceived;
+                _combatState = null;
+            }
+        }
+
+        private void HandleImpactReceived(
+            PegaActorCombatState combatState,
+            PegaActorCombatOutcome outcome)
+        {
+            if (combatState == null ||
+                (outcome != PegaActorCombatOutcome.KnockbackOnly &&
+                 outcome != PegaActorCombatOutcome.Incapacitated))
+            {
+                return;
+            }
+
+            DropAllItems(combatState.transform, outcome);
+        }
+
+        private void DropAllItems(Transform actorTransform, PegaActorCombatOutcome outcome)
+        {
+            PruneDestroyedItems();
+            int itemCount = _items.Count;
+            if (itemCount == 0)
+            {
+                return;
+            }
+
+            List<string> droppedItemIds = new List<string>(itemCount);
+            bool inventoryChanged = false;
+            for (int index = itemCount - 1; index >= 0; index--)
+            {
+                PegaObjectEntryPhysicalItem item = _items[index];
+                if (item == null)
+                {
+                    _items.RemoveAt(index);
+                    inventoryChanged = true;
+                    continue;
+                }
+
+                Vector3 lateralDirection = GetDropDirection(actorTransform, index, itemCount);
+                Vector3 launchVelocity =
+                    Vector3.up * dropVerticalSpeedMetersPerSecond +
+                    lateralDirection * dropHorizontalSpeedMetersPerSecond;
+                Vector3 spinAxis = Vector3.Cross(Vector3.up, lateralDirection);
+                if (spinAxis.sqrMagnitude <= 0.000001f)
+                {
+                    spinAxis = Vector3.right;
+                }
+
+                Vector3 angularVelocity =
+                    spinAxis.normalized * (dropSpinSpeedDegreesPerSecond * Mathf.Deg2Rad);
+                if (!item.TryDropFromInventory(launchVelocity, angularVelocity))
+                {
+                    continue;
+                }
+
+                droppedItemIds.Add(item.ObjectEntryId.ToString());
+                _items.RemoveAt(index);
+                inventoryChanged = true;
+            }
+
+            if (inventoryChanged)
+            {
+                _itemsView = null;
+            }
+
+            if (droppedItemIds.Count == 0)
+            {
+                return;
+            }
+
+            _log ??= PegaLogging.CreateScopedLogger<PegaActorPhysicalInventory>(
+                LogCategory,
+                gameObject.name);
+            _log.Info(
+                "Actor dropped carried physical items after a combat impact.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("outcome", outcome),
+                LogFields.Field("droppedItemCount", droppedItemIds.Count),
+                LogFields.Field("objectEntryIds", string.Join(", ", droppedItemIds)));
+        }
+
+        private static Vector3 GetDropDirection(Transform actorTransform, int itemIndex, int itemCount)
+        {
+            Vector3 forward = actorTransform.forward;
+            forward.y = 0f;
+            if (forward.sqrMagnitude <= 0.000001f)
+            {
+                forward = Vector3.forward;
+            }
+
+            float angleDegrees = 360f * itemIndex / itemCount;
+            return Quaternion.AngleAxis(angleDegrees, Vector3.up) * forward.normalized;
         }
 
         private void LateUpdate()
@@ -272,7 +401,10 @@ namespace PEGA.Interactions.Runtime
             diagnostic = string.Empty;
             ActorDeclaration declaration = GetComponent<ActorDeclaration>();
             if (!isActiveAndEnabled || !gameObject.activeInHierarchy || declaration == null || capacity < 1 ||
-                !IsFinite(carriedItemAnchorOffset) || !IsPositiveFinite(carriedItemSpacingMeters))
+                !IsFinite(carriedItemAnchorOffset) || !IsPositiveFinite(carriedItemSpacingMeters) ||
+                !IsNonNegativeFinite(dropVerticalSpeedMetersPerSecond) ||
+                !IsNonNegativeFinite(dropHorizontalSpeedMetersPerSecond) ||
+                !IsNonNegativeFinite(dropSpinSpeedDegreesPerSecond))
             {
                 diagnostic = "The Actor requires an active Framework identity and a valid physical inventory configuration.";
                 return false;
@@ -301,6 +433,15 @@ namespace PEGA.Interactions.Runtime
             carriedItemSpacingMeters = IsPositiveFinite(carriedItemSpacingMeters)
                 ? carriedItemSpacingMeters
                 : 0.25f;
+            dropVerticalSpeedMetersPerSecond = IsNonNegativeFinite(dropVerticalSpeedMetersPerSecond)
+                ? dropVerticalSpeedMetersPerSecond
+                : 4f;
+            dropHorizontalSpeedMetersPerSecond = IsNonNegativeFinite(dropHorizontalSpeedMetersPerSecond)
+                ? dropHorizontalSpeedMetersPerSecond
+                : 2.5f;
+            dropSpinSpeedDegreesPerSecond = IsNonNegativeFinite(dropSpinSpeedDegreesPerSecond)
+                ? dropSpinSpeedDegreesPerSecond
+                : 720f;
         }
 
         private static bool IsFinite(Vector3 value) =>
@@ -308,6 +449,8 @@ namespace PEGA.Interactions.Runtime
 
         private static bool IsFinite(float value) =>
             !float.IsNaN(value) && !float.IsInfinity(value);
+
+        private static bool IsNonNegativeFinite(float value) => value >= 0f && IsFinite(value);
 
         private static bool IsPositiveFinite(float value) => value > 0f && IsFinite(value);
     }

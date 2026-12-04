@@ -386,6 +386,7 @@ GameObject:
   - component: {fileID: 285350348}
   - component: {fileID: 285350347}
   - component: {fileID: 285350346}
+  - component: {fileID: 285350354}
   m_Layer: 0
   m_Name: PEGA Demo Physical Item Lower
   m_TagString: Untagged
@@ -450,7 +451,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Interactions.Runtime.ObjectEntry.PegaObjectEntryPickUpAction
   interactionRangeMeters: 1.25
-  executionDurationSeconds: 1
+  executionDurationSeconds: 0.25
 --- !u!114 &285350349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -555,6 +556,33 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 285350344}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!54 &285350354
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 285350344}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &1023638832
 GameObject:
   m_ObjectHideFlags: 0
@@ -648,6 +676,7 @@ GameObject:
   - component: {fileID: 1696439023}
   - component: {fileID: 1696439022}
   - component: {fileID: 1696439021}
+  - component: {fileID: 1696439029}
   m_Layer: 0
   m_Name: PEGA Demo Physical Item Upper
   m_TagString: Untagged
@@ -712,7 +741,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Interactions.Runtime.ObjectEntry.PegaObjectEntryPickUpAction
   interactionRangeMeters: 1.25
-  executionDurationSeconds: 1
+  executionDurationSeconds: 0.25
 --- !u!114 &1696439024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -817,6 +846,33 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1696439019}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!54 &1696439029
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1696439019}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &1869305235
 GameObject:
   m_ObjectHideFlags: 0

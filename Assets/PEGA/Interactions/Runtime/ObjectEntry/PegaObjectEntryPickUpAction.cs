@@ -22,7 +22,7 @@ namespace PEGA.Interactions.Runtime.ObjectEntry
 
         [SerializeField, Min(0f)]
         [Tooltip("Continuous gameplay time required before transferring the item (s).")]
-        private float executionDurationSeconds = 1f;
+        private float executionDurationSeconds = 0.25f;
 
         private double _startedAtTimeSeconds;
         private PegaActorPhysicalInventory _reservedInventory;

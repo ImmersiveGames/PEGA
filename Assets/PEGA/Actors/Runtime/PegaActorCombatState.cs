@@ -61,6 +61,8 @@ namespace PEGA.Actors.Runtime
         private float _queuedKnockbackDurationSeconds;
 
         public event Action<PegaActorCombatState> IncapacitationStarted;
+        /// <summary>Raised synchronously for accepted impacts only; ignored attacks do not emit it.</summary>
+        public event Action<PegaActorCombatState, PegaActorCombatOutcome> ImpactReceived;
         public event Action<PegaActorCombatState> SeatedIncapacitationStarted;
         public event Action<PegaActorCombatState> IncapacitationEnded;
 
@@ -343,6 +345,12 @@ namespace PEGA.Actors.Runtime
                 StartTimer(_knockbackDelayTimer);
                 StartTimer(_knockdownToSeatedTimer);
                 IncapacitationStarted?.Invoke(this);
+            }
+
+            if (outcome == PegaActorCombatOutcome.KnockbackOnly ||
+                outcome == PegaActorCombatOutcome.Incapacitated)
+            {
+                ImpactReceived?.Invoke(this, outcome);
             }
 
             if (outcome == PegaActorCombatOutcome.Incapacitated ||
