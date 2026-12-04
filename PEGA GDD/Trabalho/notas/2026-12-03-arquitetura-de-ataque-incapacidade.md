@@ -1,7 +1,7 @@
 # Arquitetura de ataque e incapacidade no PEGA
 
-**Data:** 2026-12-03
-**Estado:** arquitetura aplicada no branch de refresh; Unity CLI compilou e o probe de arquitetura passou; Play Mode manual pendente
+**Data:** 2026-12-04
+**Estado:** implementado no branch codex/pega-0.2.0-refrash, commit c9285c6; compilação/importação Unity sem erro C#; probe de arquitetura aprovado; teste manual do usuário confirmou o ciclo de combate e o medidor final em billboard.
 **Escopo:** Tackle e incapacitação compartilhados por Actors, inclusive Player e Dummies sem Animator.
 
 ## Decisão
@@ -48,6 +48,9 @@ As consultas reutilizam buffers fixos. Em saturação, o código registra um avi
 
 Os valores estão serializados nos componentes de Actor e podem ser ajustados individualmente. Player, dummy atacante e dummy alvo usam o mesmo fluxo e os mesmos tempos de incapacitação. A duração **4,65 s** deve ser revisada se os clips de queda/sentar ou seus transitions forem alterados; a regra de gameplay continua funcional sem esses clips.
 
-## Validação e limite
+## Validação e limites
 
-O probe temporário de Unity verifica compilação, fases do modelo, timers do Foundations sem Animator, configuração dos prefabs e remoção dos antigos Animation Events. Ele não substitui um teste manual de sensação do hitbox, sincronismo visual, deslocamento físico e aparência dos gizmos no Scene View.
+- **Validação técnica:** o probe temporário verificou compilação, fases do modelo, timers do Foundations sem Animator, configuração dos prefabs e remoção dos antigos Animation Events. Isso não substitui teste de gameplay.
+- **Validação manual no Unity:** o usuário confirmou o Tackle, o impacto durante movimento, a sequência de queda/sentar/recuperação e o bloqueio de ações do Player; confirmou também o medidor sobre Player e Dummies após ajuste de tamanho, âncora e billboard. Dummies não usam animações e percorrem o mesmo estado de combate.
+- **Escopo que permanece:** os Dummies são protótipos; NPCs reais e seus comportamentos/GOAP ainda não foram integrados. TryAssistRecovery existe como contrato de runtime, mas não tem intenção de Player/NPC conectada. Queda de itens, posse, transporte e captura não fazem parte desta etapa. O medidor de incapacitação não substitui o feedback de Resistência definido no GDD.
+- **Limite de câmera:** o billboard usa Camera.main; a configuração de múltiplas câmeras locais/co-op permanece pendente.
