@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Immersive.Foundation.Events;
+using Immersive.Foundation.Timing;
 using Immersive.Framework.Actors;
 using Immersive.Logging.Loggers;
 using Immersive.Logging.Records;
@@ -20,26 +21,29 @@ namespace PEGA.Attacks.Runtime
     {
         private const string LogCategory = "PEGA.Gameplay.Attack";
         private const string EventLogCategory = "PEGA.Gameplay.Attack.Events";
+        private const int OverlapBufferCapacity = 64;
+        private const int RaycastBufferCapacity = 32;
 
         [SerializeField]
         [Tooltip("Opcional. Fonte de intenção deste Actor, normalmente o Player.")]
         private MonoBehaviour intentSource;
 
-        [SerializeField, Min(0.05f)]
-        [Tooltip("Alcance radial medido a partir do centro do Character Controller.")]
-        private float attackReachMeters = 1.25f;
+        private PegaActorAttackVolume _attackVolumeSource;
+        private BoxCollider attackVolume;
+        private readonly List<PegaActorAttackVolume> _attackVolumeCandidates =
+            new List<PegaActorAttackVolume>();
 
-        [SerializeField, Range(1f, 90f)]
-        [Tooltip("Ângulo máximo para cada lado da direção física do Actor.")]
-        private float frontToleranceDegrees = 55f;
+        [SerializeField, Min(0.01f)]
+        [Tooltip("Tempo de preparação do Tackle antes da janela de impacto, em segundos.")]
+        private float windupDurationSeconds = 0.3f;
 
-        [SerializeField, Min(0.05f)]
-        [Tooltip("Duração do bloqueio de outro Tackle quando não há Presenter de animação.")]
-        private float fallbackAttackLockDurationSeconds = 0.75f;
+        [SerializeField, Min(0.01f)]
+        [Tooltip("Duração da janela em que o volume frontal pode atingir Actors, em segundos.")]
+        private float activeDurationSeconds = 0.18f;
 
-        [SerializeField, Min(0.1f)]
-        [Tooltip("Tempo máximo de segurança para uma animação Tackle que não sinalize término.")]
-        private float maximumAnimationDrivenLockSeconds = 2.5f;
+        [SerializeField, Min(0.01f)]
+        [Tooltip("Tempo de recuperação após a janela de impacto, em segundos.")]
+        private float recoveryDurationSeconds = 0.72f;
 
         [SerializeField, Min(0f)]
         [Tooltip("Distância de recuo aplicada ao alvo após o impacto, em metros.")]
@@ -50,12 +54,17 @@ namespace PEGA.Attacks.Runtime
         private float knockbackDurationSeconds = 0.2f;
 
         [SerializeField]
-        [Tooltip("Mostra a região de ataque na Scene View mesmo sem selecionar o Actor.")]
+        [Tooltip("Mostra o volume de ataque na Scene View mesmo sem selecionar o Actor.")]
         private bool showRegionWhenUnselected;
 
         [SerializeField, Min(0f)]
         [Tooltip("Tempo que o resultado visual do último impacto permanece visível na Scene View.")]
         private float impactDebugDisplayDurationSeconds = 1.5f;
+
+        private readonly Collider[] _overlapBuffer = new Collider[OverlapBufferCapacity];
+        private readonly RaycastHit[] _obstacleBuffer = new RaycastHit[RaycastBufferCapacity];
+        private readonly List<PegaActorAttackContact> _pendingContacts = new List<PegaActorAttackContact>();
+        private readonly List<PegaActorAttackContact> _lastImpactContacts = new List<PegaActorAttackContact>();
 
         private CharacterController _characterController;
         private PegaActorParticipationState _participationState;
@@ -66,33 +75,38 @@ namespace PEGA.Attacks.Runtime
         private ScopedLogger _eventLog;
         private EventBus<PegaActorAttackAttemptedEvent> _attemptEvents;
         private EventBus<PegaActorAttackResolvedEvent> _resolvedEvents;
+        private TimerScheduler _phaseTimerScheduler;
+        private CountdownTimer _windupTimer;
+        private CountdownTimer _activeWindowTimer;
+        private CountdownTimer _recoveryTimer;
+        private CountdownTimer _activePhaseTimer;
         private long _nextAttemptId;
+        private long _currentAttemptId;
         private bool _isConfigured;
-        private bool _hasPendingAttack;
-        private bool _animationDrivesTiming;
-        private bool _pendingImpactResolved;
-        private long _pendingAttemptId;
-        private PegaActorAttackIntent _pendingIntent;
-        private Vector3 _pendingOrigin;
-        private Vector3 _pendingDirection;
-        private double _pendingStartedAtSeconds;
-        private double _fallbackCompleteAtSeconds;
+        private PegaActorAttackPhase _currentPhase;
+        private Vector3 _lastAttackVolumeCenter;
+        private Vector3 _lastAttackVolumeHalfExtents;
+        private Quaternion _lastAttackVolumeRotation;
         private Vector3 _lastImpactOrigin;
         private Vector3 _lastImpactDirection;
-        private PegaActorAttackContact[] _lastImpactContacts = Array.Empty<PegaActorAttackContact>();
         private double _lastImpactAtSeconds;
         private PegaActorAttackResultKind _lastImpactResult;
+        private bool _hasLastAttackVolume;
         private bool _hasLastImpactDebug;
+        private bool _warnedOverlapBufferOverflow;
+        private bool _warnedRaycastBufferOverflow;
+        private bool _warnedMissingAttackVolume;
+        private bool _warnedAmbiguousAttackVolumeComposition;
 
-        public float AttackReachMeters => attackReachMeters;
-        public float FrontToleranceDegrees => frontToleranceDegrees;
+        public PegaActorAttackPhase CurrentPhase => _currentPhase;
+        public long CurrentAttemptId => _currentAttemptId;
+        public BoxCollider AttackVolume =>
+            TryResolveAttackVolume(out BoxCollider volume) ? volume : null;
 
         private void Awake()
         {
             _log = PegaLogging.CreateScopedLogger<PegaActorAttackMechanic>(LogCategory, gameObject.name);
-            _eventLog = PegaLogging.CreateScopedLogger<PegaActorAttackMechanic>(
-                EventLogCategory,
-                gameObject.name);
+            _eventLog = PegaLogging.CreateScopedLogger<PegaActorAttackMechanic>(EventLogCategory, gameObject.name);
             _characterController = GetComponent<CharacterController>();
             _participationState = GetComponent<PegaActorParticipationState>();
             _combatState = GetComponent<PegaActorCombatState>();
@@ -111,148 +125,79 @@ namespace PEGA.Attacks.Runtime
                 }
             }
 
-            _isConfigured = ValidateConfiguration();
-            if (!_isConfigured)
+            if (!ValidateConfiguration())
             {
                 enabled = false;
                 return;
             }
 
+            _isConfigured = true;
+            _phaseTimerScheduler = new TimerScheduler();
+            _windupTimer = new CountdownTimer(windupDurationSeconds, TimerTimeMode.Scaled);
+            _activeWindowTimer = new CountdownTimer(activeDurationSeconds, TimerTimeMode.Scaled);
+            _recoveryTimer = new CountdownTimer(recoveryDurationSeconds, TimerTimeMode.Scaled);
+            _windupTimer.Completed += OnWindupElapsed;
+            _activeWindowTimer.Completed += OnActiveWindowElapsed;
+            _recoveryTimer.Completed += OnRecoveryElapsed;
+
             _log.Info(
-                "Actor attack mechanic initialized.",
+                "Actor attack mechanic initialized; its active Actor composition supplies the attack volume.",
                 LogFields.Field("actorRoot", gameObject.name),
                 LogFields.Field("intentSourceAvailable", _intentSource != null),
-                LogFields.Field("attackReachMeters", attackReachMeters),
-                LogFields.Field("frontToleranceDegrees", frontToleranceDegrees));
+                LogFields.Field("attackVolumeSource", "PegaActorAttackVolume"),
+                LogFields.Field("windupDurationSeconds", windupDurationSeconds),
+                LogFields.Field("activeDurationSeconds", activeDurationSeconds),
+                LogFields.Field("recoveryDurationSeconds", recoveryDurationSeconds));
         }
 
         private void Update()
         {
             if (!_isConfigured || !isActiveAndEnabled)
+                return;
+
+            if (_currentPhase != PegaActorAttackPhase.Ready &&
+                (_combatState == null || !_combatState.CanAttack))
             {
+                CancelCurrentAttack("The attacker lost its gameplay ability to act.");
                 return;
             }
 
-            AdvancePendingAttack(Time.timeAsDouble);
-            if (_hasPendingAttack ||
+            if (_currentPhase == PegaActorAttackPhase.Active && Time.deltaTime > 0f)
+                ScanActiveVolume();
+
+            _phaseTimerScheduler.Tick(Time.deltaTime, Time.unscaledDeltaTime);
+
+            if (_currentPhase != PegaActorAttackPhase.Ready ||
                 _intentSource == null ||
                 !_intentSource.TryGetIntent(out PegaActorAttackIntent intent) ||
                 !intent.IsRequested)
-            {
                 return;
-            }
 
             TryStartAttack(intent);
         }
 
-        public bool TryUseAnimationTiming(long attemptId)
+        private void OnDisable()
         {
-            if (!_hasPendingAttack || _pendingAttemptId != attemptId || _pendingImpactResolved)
-            {
-                return false;
-            }
-
-            _animationDrivesTiming = true;
-            return true;
+            if (_currentPhase != PegaActorAttackPhase.Ready)
+                CancelCurrentAttack("The attack mechanic was disabled before the action completed.");
+            else
+                StopActivePhaseTimer();
         }
 
-        public bool NotifyTackleImpact(long attemptId)
+        private void OnDestroy()
         {
-            if (!_hasPendingAttack || _pendingAttemptId != attemptId || _pendingImpactResolved)
-            {
-                return false;
-            }
-
-            // Position and facing can change during the Tackle wind-up.
-            // Sample the attack volume on the actual animation impact frame.
-            _pendingOrigin = GetImpactOrigin();
-            _pendingDirection = GetPlanarForward();
-            _pendingImpactResolved = true;
-            ResolvePendingAttack(out _);
-
-            return true;
-        }
-
-        public bool NotifyTackleAnimationCompleted(long attemptId)
-        {
-            if (!_hasPendingAttack || _pendingAttemptId != attemptId)
-            {
-                return false;
-            }
-
-            if (!_pendingImpactResolved)
-            {
-                ResolvePendingAttackAsMiss(
-                    "The Tackle animation completed without its TackleImpact Animation Event.");
-            }
-
-            CompletePendingAttack("Tackle animation completed");
-            return true;
-        }
-
-        public bool IsAttackAttemptActive(long attemptId) =>
-            _hasPendingAttack && _pendingAttemptId == attemptId;
-
-        private void AdvancePendingAttack(double nowSeconds)
-        {
-            if (!_hasPendingAttack)
-            {
-                return;
-            }
-
-            if (_animationDrivesTiming)
-            {
-                if (nowSeconds >= _pendingStartedAtSeconds + maximumAnimationDrivenLockSeconds)
-                {
-                    if (!_pendingImpactResolved)
-                    {
-                        ResolvePendingAttackAsMiss(
-                            "The Tackle animation timing watchdog elapsed before its impact event.");
-                    }
-
-                    CompletePendingAttack("animation timing watchdog elapsed");
-                }
-
-                return;
-            }
-
-            if (_hasPendingAttack && nowSeconds >= _fallbackCompleteAtSeconds)
-            {
-                CompletePendingAttack("fallback Tackle lock elapsed");
-            }
-        }
-
-        private void ResolvePendingAttackAsMiss(string diagnostic)
-        {
-            if (!_hasPendingAttack || _pendingImpactResolved)
-            {
-                return;
-            }
-
-            _pendingOrigin = GetImpactOrigin();
-            _pendingDirection = GetPlanarForward();
-            _pendingImpactResolved = true;
-            PublishResolution(CreateResolution(
-                _pendingAttemptId,
-                PegaActorAttackResultKind.Miss,
-                _pendingOrigin,
-                _pendingDirection,
-                Array.Empty<PegaActorAttackContact>(),
-                diagnostic));
-        }
-
-        private void CompletePendingAttack(string reason)
-        {
-            _eventLog.Debug(
-                "Actor Tackle attack lock ended.",
-                LogFields.Field("actorRoot", gameObject.name),
-                LogFields.Field("attemptId", _pendingAttemptId),
-                LogFields.Field("reason", reason));
-            _hasPendingAttack = false;
-            _animationDrivesTiming = false;
-            _pendingImpactResolved = false;
-            _pendingAttemptId = 0;
-            _pendingIntent = PegaActorAttackIntent.None;
+            StopActivePhaseTimer();
+            if (_windupTimer != null)
+                _windupTimer.Completed -= OnWindupElapsed;
+            if (_activeWindowTimer != null)
+                _activeWindowTimer.Completed -= OnActiveWindowElapsed;
+            if (_recoveryTimer != null)
+                _recoveryTimer.Completed -= OnRecoveryElapsed;
+            _phaseTimerScheduler?.Clear();
+            _attemptEvents?.Clear();
+            _resolvedEvents?.Clear();
+            _attemptEvents = null;
+            _resolvedEvents = null;
         }
 
         public bool TryBindRecognitionQuery(
@@ -283,9 +228,7 @@ namespace PEGA.Attacks.Runtime
         public void UnbindRecognitionQuery(IActorOccurrenceRecognitionQuery recognitionQuery)
         {
             if (!ReferenceEquals(_recognitionQuery, recognitionQuery))
-            {
                 return;
-            }
 
             _recognitionQuery = null;
             _log?.Info(
@@ -296,9 +239,7 @@ namespace PEGA.Attacks.Runtime
         public IEventBinding SubscribeToAttempts(Action<PegaActorAttackAttemptedEvent> handler)
         {
             if (handler == null)
-            {
                 throw new ArgumentNullException(nameof(handler));
-            }
 
             _attemptEvents ??= new EventBus<PegaActorAttackAttemptedEvent>();
             return _attemptEvents.Subscribe(attempt =>
@@ -320,9 +261,7 @@ namespace PEGA.Attacks.Runtime
         public IEventBinding SubscribeToResolutions(Action<PegaActorAttackResolvedEvent> handler)
         {
             if (handler == null)
-            {
                 throw new ArgumentNullException(nameof(handler));
-            }
 
             _resolvedEvents ??= new EventBus<PegaActorAttackResolvedEvent>();
             return _resolvedEvents.Subscribe(resolved =>
@@ -347,140 +286,192 @@ namespace PEGA.Attacks.Runtime
                 _participationState == null ||
                 !_participationState.IsParticipating ||
                 _combatState == null || !_combatState.CanAttack ||
-                !IsFinite(knownTargetPosition))
-            {
+                !IsFinite(knownTargetPosition) ||
+                !TryGetVolumeGeometry(out _, out _, out _))
                 return false;
-            }
 
-            Vector3 delta = knownTargetPosition - GetImpactOrigin();
-            delta.y = 0f;
-            Vector3 forward = GetPlanarForward();
-            return delta.sqrMagnitude > 0.000001f &&
-                delta.magnitude <= attackReachMeters &&
-                forward.sqrMagnitude > 0.000001f &&
-                Vector3.Angle(forward, delta) <= frontToleranceDegrees;
+            Vector3 localPoint = attackVolume.transform.InverseTransformPoint(knownTargetPosition) - attackVolume.center;
+            Vector3 halfSize = attackVolume.size * 0.5f;
+            return Mathf.Abs(localPoint.x) <= halfSize.x && Mathf.Abs(localPoint.z) <= halfSize.z;
         }
 
         public bool TryStartAttack(PegaActorAttackIntent intent)
         {
-            if (!intent.IsRequested || !_isConfigured || !isActiveAndEnabled || _hasPendingAttack ||
+            if (!intent.IsRequested || !_isConfigured || !isActiveAndEnabled ||
+                _currentPhase != PegaActorAttackPhase.Ready ||
                 _participationState == null || !_participationState.IsParticipating ||
                 _combatState == null || !_combatState.CanAttack)
+                return false;
+
+            if (!TryGetVolumeGeometry(out Vector3 center, out _, out _))
             {
+                if (!_warnedMissingAttackVolume && _log != null)
+                {
+                    _warnedMissingAttackVolume = true;
+                    _log.Error(
+                        "Actor attack requires exactly one active PegaActorAttackVolume with a valid BoxCollider in its current composition.",
+                        LogFields.Field("actorRoot", gameObject.name));
+                }
+
                 return false;
             }
 
-            _pendingAttemptId = ++_nextAttemptId;
-            _pendingIntent = intent;
-            _pendingOrigin = GetImpactOrigin();
-            _pendingDirection = GetPlanarForward();
-            _pendingStartedAtSeconds = Time.timeAsDouble;
-            _fallbackCompleteAtSeconds = _pendingStartedAtSeconds + fallbackAttackLockDurationSeconds;
-            _hasPendingAttack = true;
-            _animationDrivesTiming = false;
-            _pendingImpactResolved = false;
+            _currentAttemptId = ++_nextAttemptId;
+            _pendingContacts.Clear();
+            _hasLastAttackVolume = false;
+            SetPhase(PegaActorAttackPhase.Windup);
+            StartPhaseTimer(_windupTimer);
+
+            Vector3 direction = GetPlanarForward();
             PublishAttempt(new PegaActorAttackAttemptedEvent(
-                _pendingAttemptId, gameObject, _pendingOrigin, _pendingDirection, _pendingStartedAtSeconds));
-            if (!_animationDrivesTiming)
-            {
-                NotifyTackleImpact(_pendingAttemptId);
-            }
+                _currentAttemptId,
+                gameObject,
+                center,
+                direction,
+                Time.timeAsDouble));
 
             _eventLog.Info(
-                _animationDrivesTiming
-                    ? "Actor Tackle started; impact is waiting for the TackleImpact Animation Event."
-                    : "Actor Tackle started without animation timing; impact was resolved immediately.",
+                "Actor Tackle entered its gameplay windup phase.",
                 LogFields.Field("actorRoot", gameObject.name),
-                LogFields.Field("attemptId", _pendingAttemptId),
-                LogFields.Field("origin", _pendingOrigin),
-                LogFields.Field("direction", _pendingDirection),
-                LogFields.Field("animationTiming", _animationDrivesTiming));
+                LogFields.Field("attemptId", _currentAttemptId),
+                LogFields.Field("origin", center),
+                LogFields.Field("direction", direction),
+                LogFields.Field("windupDurationSeconds", windupDurationSeconds));
             return true;
         }
 
-        private bool ResolvePendingAttack(out PegaActorAttackResolution resolution)
+        private void OnWindupElapsed()
         {
-            resolution = default;
-            if (!_hasPendingAttack) return false;
-            long attemptId = _pendingAttemptId;
-            Vector3 origin = _pendingOrigin;
-            Vector3 direction = _pendingDirection;
-            if (_combatState == null || !_combatState.CanAttack)
-            {
-                resolution = CreateResolution(
-                    attemptId,
-                    PegaActorAttackResultKind.Ignored,
-                    origin,
-                    direction,
-                    Array.Empty<PegaActorAttackContact>(),
-                    "The attacker became incapacitated before the Tackle impact.");
-                PublishResolution(resolution);
-                return true;
-            }
+            if (_currentPhase != PegaActorAttackPhase.Windup)
+                return;
 
-            if (_recognitionQuery == null)
-            {
-                resolution = CreateResolution(attemptId, PegaActorAttackResultKind.Unavailable, origin, direction,
-                    Array.Empty<PegaActorAttackContact>(), "The Mission Route Actor recognition query is not available.");
-                PublishResolution(resolution);
-                return true;
-            }
+            SetPhase(PegaActorAttackPhase.Active);
+            StartPhaseTimer(_activeWindowTimer);
+            _eventLog.Debug(
+                "Actor Tackle entered its active gameplay hitbox window.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("attemptId", _currentAttemptId),
+                LogFields.Field("activeDurationSeconds", activeDurationSeconds));
+        }
 
-            if (direction.sqrMagnitude <= 0.000001f)
+        private void OnActiveWindowElapsed()
+        {
+            if (_currentPhase != PegaActorAttackPhase.Active)
+                return;
+
+            ResolveActiveWindow();
+            SetPhase(PegaActorAttackPhase.Recovery);
+            StartPhaseTimer(_recoveryTimer);
+            _eventLog.Debug(
+                "Actor Tackle entered its gameplay recovery phase.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("attemptId", _currentAttemptId),
+                LogFields.Field("recoveryDurationSeconds", recoveryDurationSeconds));
+        }
+
+        private void OnRecoveryElapsed()
+        {
+            if (_currentPhase != PegaActorAttackPhase.Recovery)
+                return;
+
+            long completedAttemptId = _currentAttemptId;
+            StopActivePhaseTimer();
+            _currentAttemptId = 0;
+            _pendingContacts.Clear();
+            SetPhase(PegaActorAttackPhase.Ready);
+            _eventLog.Debug(
+                "Actor Tackle gameplay recovery completed.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("attemptId", completedAttemptId));
+        }
+
+        private void StartPhaseTimer(CountdownTimer timer)
+        {
+            StopActivePhaseTimer();
+            _activePhaseTimer = timer;
+            _phaseTimerScheduler.Register(timer);
+            timer.Start();
+        }
+
+        private void StopActivePhaseTimer()
+        {
+            if (_activePhaseTimer == null)
+                return;
+
+            _phaseTimerScheduler?.Unregister(_activePhaseTimer);
+            _activePhaseTimer.Stop();
+            _activePhaseTimer = null;
+        }
+
+        private void SetPhase(PegaActorAttackPhase phase) => _currentPhase = phase;
+
+        private void ScanActiveVolume()
+        {
+            if (_recognitionQuery == null || _currentAttemptId == 0 ||
+                _characterController == null ||
+                !TryGetVolumeGeometry(out Vector3 center, out Vector3 halfExtents, out Quaternion rotation))
+                return;
+
+            _lastAttackVolumeCenter = center;
+            _lastAttackVolumeHalfExtents = halfExtents;
+            _lastAttackVolumeRotation = rotation;
+            _hasLastAttackVolume = true;
+
+            int candidateCount = Physics.OverlapBoxNonAlloc(
+                center,
+                halfExtents,
+                _overlapBuffer,
+                rotation,
+                Physics.AllLayers,
+                QueryTriggerInteraction.Ignore);
+            Collider[] candidates = _overlapBuffer;
+            if (candidateCount == _overlapBuffer.Length)
             {
-                resolution = CreateResolution(attemptId, PegaActorAttackResultKind.Miss, origin, direction,
-                    Array.Empty<PegaActorAttackContact>(), "The Actor has no planar forward direction.");
-                PublishResolution(resolution);
-                return true;
+                candidates = Physics.OverlapBox(
+                    center,
+                    halfExtents,
+                    rotation,
+                    Physics.AllLayers,
+                    QueryTriggerInteraction.Ignore);
+                candidateCount = candidates.Length;
+                if (!_warnedOverlapBufferOverflow)
+                {
+                    _warnedOverlapBufferOverflow = true;
+                    _log.Warning(
+                        "Attack hitbox exceeded its reusable collider query buffer; this sample used the complete overlap result.",
+                        LogFields.Field("actorRoot", gameObject.name),
+                        LogFields.Field("bufferCapacity", OverlapBufferCapacity));
+                }
             }
 
             ActorOccurrenceRecognitionResult attacker = _recognitionQuery.Recognize(_characterController);
             if (!attacker.Succeeded || attacker.Occurrence.ActorRoot != gameObject)
-            {
-                resolution = CreateResolution(attemptId, PegaActorAttackResultKind.Unavailable, origin, direction,
-                    Array.Empty<PegaActorAttackContact>(),
-                    $"The attacking Actor occurrence could not be recognized: {attacker.Status}. {attacker.Diagnostic}");
-                PublishResolution(resolution);
-                return true;
-            }
+                return;
 
-            Collider[] candidates = Physics.OverlapSphere(origin, attackReachMeters, Physics.AllLayers,
-                QueryTriggerInteraction.Ignore);
-            var contacts = new List<PegaActorAttackContact>();
-            int appliedImpactCount = 0;
-            string missDiagnostic = candidates.Length == 0
-                ? "No physical Collider overlapped the attack reach."
-                : "No recognized Actor was inside the front region, reach and clear line of impact.";
-
-            for (int index = 0; index < candidates.Length; index++)
+            for (int index = 0; index < candidateCount; index++)
             {
                 Collider candidate = candidates[index];
-                if (candidate == null || !candidate.enabled) continue;
+                if (candidate == null || !candidate.enabled)
+                    continue;
+
                 ActorOccurrenceRecognitionResult recognized = _recognitionQuery.Recognize(candidate);
-                if (!recognized.Succeeded) continue;
+                if (!recognized.Succeeded)
+                    continue;
 
                 ActorOccurrence occurrence = recognized.Occurrence;
                 if (occurrence.ActorRoot == null || occurrence.ActorRoot == gameObject ||
                     occurrence.Id.Equals(attacker.Occurrence.Id) ||
-                    (_pendingIntent.TargetOccurrenceId.HasValue &&
-                     !occurrence.Id.Equals(_pendingIntent.TargetOccurrenceId.Value)) ||
-                    ContainsOccurrence(contacts, occurrence.Id)) continue;
+                    ContainsOccurrence(_pendingContacts, occurrence.Id))
+                    continue;
 
-                PegaActorParticipationState targetParticipation = occurrence.ActorRoot.GetComponent<PegaActorParticipationState>();
-                if (targetParticipation != null && !targetParticipation.IsParticipating) continue;
-                Vector3 contactPoint = candidate.ClosestPoint(origin);
-                float distanceMeters = Vector3.Distance(origin, contactPoint);
-                if (!IsFinite(distanceMeters) || distanceMeters > attackReachMeters) continue;
-                Vector3 targetDirection = contactPoint - origin;
-                targetDirection.y = 0f;
-                if (targetDirection.sqrMagnitude <= 0.000001f)
-                {
-                    targetDirection = occurrence.ActorRoot.transform.position - origin;
-                    targetDirection.y = 0f;
-                }
-                if (targetDirection.sqrMagnitude <= 0.000001f ||
-                    Vector3.Angle(direction, targetDirection) > frontToleranceDegrees ||
-                    IsBlockedByObstacle(origin, contactPoint, occurrence.Id)) continue;
+                PegaActorParticipationState targetParticipation =
+                    occurrence.ActorRoot.GetComponent<PegaActorParticipationState>();
+                if (targetParticipation != null && !targetParticipation.IsParticipating)
+                    continue;
+
+                Vector3 contactPoint = candidate.ClosestPoint(center);
+                if (IsBlockedByObstacle(center, contactPoint, occurrence.Id))
+                    continue;
 
                 PegaActorCombatState targetCombat = occurrence.ActorRoot.GetComponent<PegaActorCombatState>();
                 PegaActorCombatOutcome outcome = targetCombat != null
@@ -489,43 +480,109 @@ namespace PEGA.Attacks.Runtime
                 if (outcome == PegaActorCombatOutcome.KnockbackOnly ||
                     outcome == PegaActorCombatOutcome.Incapacitated)
                 {
-                    appliedImpactCount++;
-                    QueueKnockback(targetCombat, occurrence.ActorRoot, origin, direction);
+                    QueueKnockback(targetCombat, occurrence.ActorRoot, center, GetPlanarForward());
                 }
-                contacts.Add(new PegaActorAttackContact(occurrence, contactPoint, outcome));
-            }
 
-            PegaActorAttackResultKind result = appliedImpactCount > 0
-                ? PegaActorAttackResultKind.Hit
-                : contacts.Count > 0 ? PegaActorAttackResultKind.Ignored : PegaActorAttackResultKind.Miss;
-            string diagnostic = appliedImpactCount > 0
-                ? "At least one Actor received a valid impact in the attack region."
-                : contacts.Count > 0
-                    ? "Actors were in the impact volume but their combat states ignored or could not resolve the attack."
-                    : missDiagnostic;
-            resolution = CreateResolution(attemptId, result, origin, direction,
-                Array.AsReadOnly(contacts.ToArray()), diagnostic);
-            PublishResolution(resolution);
-            return true;
+                _pendingContacts.Add(new PegaActorAttackContact(occurrence, contactPoint, outcome));
+            }
         }
 
-        private bool IsBlockedByObstacle(Vector3 origin, Vector3 contactPoint, ActorOccurrenceId targetOccurrenceId)
+        private void ResolveActiveWindow()
+        {
+            Vector3 origin = _hasLastAttackVolume ? _lastAttackVolumeCenter : GetAttackVolumeCenter();
+            Vector3 direction = GetPlanarForward();
+            PegaActorAttackResultKind result;
+            string diagnostic;
+
+            if (_recognitionQuery == null)
+            {
+                result = PegaActorAttackResultKind.Unavailable;
+                diagnostic = "The Mission Route Actor recognition query is not available.";
+            }
+            else if (_pendingContacts.Count == 0)
+            {
+                result = PegaActorAttackResultKind.Miss;
+                diagnostic = "No recognized Actor overlapped the configured BoxCollider during the active window.";
+            }
+            else
+            {
+                bool applied = false;
+                for (int index = 0; index < _pendingContacts.Count; index++)
+                {
+                    if (_pendingContacts[index].WasApplied)
+                    {
+                        applied = true;
+                        break;
+                    }
+                }
+
+                result = applied
+                    ? PegaActorAttackResultKind.Hit
+                    : PegaActorAttackResultKind.Ignored;
+                diagnostic = applied
+                    ? "One or more Actors received an impact inside the active BoxCollider window."
+                    : "Actors overlapped the active BoxCollider but their combat states ignored the attack.";
+            }
+
+            PegaActorAttackResolution resolution = CreateResolution(
+                _currentAttemptId,
+                result,
+                origin,
+                direction,
+                Array.AsReadOnly(_pendingContacts.ToArray()),
+                diagnostic);
+            PublishResolution(resolution);
+        }
+
+        private bool IsBlockedByObstacle(
+            Vector3 origin,
+            Vector3 contactPoint,
+            ActorOccurrenceId targetOccurrenceId)
         {
             Vector3 delta = contactPoint - origin;
             float distance = delta.magnitude;
-            if (!IsFinite(distance) || distance <= 0.001f) return false;
+            if (!IsPositiveFinite(distance))
+                return false;
 
-            RaycastHit[] hits = Physics.RaycastAll(origin, delta / distance, distance,
-                Physics.AllLayers, QueryTriggerInteraction.Ignore);
-            Array.Sort(hits, (left, right) => left.distance.CompareTo(right.distance));
-            for (int index = 0; index < hits.Length; index++)
+            RaycastHit[] hits = _obstacleBuffer;
+            int hitCount = Physics.RaycastNonAlloc(
+                origin,
+                delta / distance,
+                hits,
+                distance,
+                Physics.AllLayers,
+                QueryTriggerInteraction.Ignore);
+            if (hitCount == hits.Length)
+            {
+                hits = Physics.RaycastAll(
+                    origin,
+                    delta / distance,
+                    distance,
+                    Physics.AllLayers,
+                    QueryTriggerInteraction.Ignore);
+                hitCount = hits.Length;
+                if (!_warnedRaycastBufferOverflow)
+                {
+                    _warnedRaycastBufferOverflow = true;
+                    _log.Warning(
+                        "Combat line-of-impact exceeded its reusable raycast buffer; this sample used the complete result.",
+                        LogFields.Field("actorRoot", gameObject.name),
+                        LogFields.Field("bufferCapacity", RaycastBufferCapacity));
+                }
+            }
+
+            Array.Sort(hits, 0, hitCount, RaycastHitDistanceComparer.Instance);
+            for (int index = 0; index < hitCount; index++)
             {
                 Collider hitCollider = hits[index].collider;
-                if (hitCollider == null || !hitCollider.enabled) continue;
+                if (hitCollider == null || !hitCollider.enabled)
+                    continue;
+
                 ActorOccurrenceRecognitionResult recognized = _recognitionQuery.Recognize(hitCollider);
                 if (recognized.Succeeded)
                 {
-                    if (recognized.Occurrence.Id.Equals(targetOccurrenceId)) return false;
+                    if (recognized.Occurrence.Id.Equals(targetOccurrenceId))
+                        return false;
                     continue;
                 }
 
@@ -534,7 +591,6 @@ namespace PEGA.Attacks.Runtime
 
             return false;
         }
-
         private void QueueKnockback(
             PegaActorCombatState targetCombat,
             GameObject targetRoot,
@@ -592,6 +648,27 @@ namespace PEGA.Attacks.Runtime
             _resolvedEvents.Publish(new PegaActorAttackResolvedEvent(resolution));
         }
 
+        private void CancelCurrentAttack(string diagnostic)
+        {
+            long canceledAttemptId = _currentAttemptId;
+            if (canceledAttemptId != 0)
+            {
+                PegaActorAttackResolution resolution = CreateResolution(
+                    canceledAttemptId,
+                    PegaActorAttackResultKind.Ignored,
+                    GetAttackVolumeCenter(),
+                    GetPlanarForward(),
+                    Array.AsReadOnly(_pendingContacts.ToArray()),
+                    diagnostic);
+                PublishResolution(resolution);
+            }
+
+            StopActivePhaseTimer();
+            _currentAttemptId = 0;
+            _pendingContacts.Clear();
+            SetPhase(PegaActorAttackPhase.Ready);
+        }
+
         private static bool ContainsOccurrence(
             IReadOnlyList<PegaActorAttackContact> contacts,
             ActorOccurrenceId occurrenceId)
@@ -599,9 +676,7 @@ namespace PEGA.Attacks.Runtime
             for (int index = 0; index < contacts.Count; index++)
             {
                 if (contacts[index].OccurrenceId.Equals(occurrenceId))
-                {
                     return true;
-                }
             }
 
             return false;
@@ -610,16 +685,11 @@ namespace PEGA.Attacks.Runtime
         private static string DescribeTargets(IReadOnlyList<PegaActorAttackContact> contacts)
         {
             if (contacts == null || contacts.Count == 0)
-            {
                 return string.Empty;
-            }
 
             string[] actorIds = new string[contacts.Count];
             for (int index = 0; index < contacts.Count; index++)
-            {
                 actorIds[index] = $"{contacts[index].ActorId.StableText}:{contacts[index].Outcome}";
-            }
-
             return string.Join(",", actorIds);
         }
 
@@ -639,8 +709,12 @@ namespace PEGA.Attacks.Runtime
                 diagnostic,
                 Time.timeAsDouble);
 
-        private Vector3 GetImpactOrigin() =>
-            _characterController != null ? _characterController.bounds.center : transform.position;
+        private Vector3 GetAttackVolumeCenter()
+        {
+            if (!TryResolveAttackVolume(out BoxCollider volume))
+                return transform.position;
+            return volume.transform.TransformPoint(volume.center);
+        }
 
         private Vector3 GetPlanarForward()
         {
@@ -649,27 +723,115 @@ namespace PEGA.Attacks.Runtime
             return direction.sqrMagnitude > 0.000001f ? direction.normalized : Vector3.zero;
         }
 
+        private bool TryResolveAttackVolume(out BoxCollider volume)
+        {
+            volume = null;
+
+            if (_attackVolumeSource != null &&
+                _attackVolumeSource.isActiveAndEnabled &&
+                _attackVolumeSource.gameObject.activeInHierarchy &&
+                _attackVolumeSource.transform.IsChildOf(transform))
+            {
+                BoxCollider cachedVolume = _attackVolumeSource.VolumeCollider;
+                if (cachedVolume != null)
+                {
+                    attackVolume = cachedVolume;
+                    volume = cachedVolume;
+                    return true;
+                }
+            }
+
+            _attackVolumeSource = null;
+            attackVolume = null;
+            _attackVolumeCandidates.Clear();
+            GetComponentsInChildren(true, _attackVolumeCandidates);
+
+            PegaActorAttackVolume selectedSource = null;
+            for (int index = 0; index < _attackVolumeCandidates.Count; index++)
+            {
+                PegaActorAttackVolume candidate = _attackVolumeCandidates[index];
+                if (candidate == null ||
+                    !candidate.isActiveAndEnabled ||
+                    !candidate.gameObject.activeInHierarchy ||
+                    !candidate.transform.IsChildOf(transform))
+                    continue;
+
+                if (selectedSource != null)
+                {
+                    if (!_warnedAmbiguousAttackVolumeComposition && _log != null)
+                    {
+                        _warnedAmbiguousAttackVolumeComposition = true;
+                        _log.Error(
+                            "Actor composition contains more than one active attack volume.",
+                            LogFields.Field("actorRoot", gameObject.name),
+                            LogFields.Field("activeAttackVolumeCount", "2 or more"));
+                    }
+
+                    return false;
+                }
+
+                selectedSource = candidate;
+            }
+
+            if (selectedSource == null)
+                return false;
+
+            BoxCollider selectedVolume = selectedSource.VolumeCollider;
+            if (selectedVolume == null)
+                return false;
+
+            _attackVolumeSource = selectedSource;
+            attackVolume = selectedVolume;
+            _warnedMissingAttackVolume = false;
+            _warnedAmbiguousAttackVolumeComposition = false;
+            volume = selectedVolume;
+            return true;
+        }
+
+        private bool TryGetVolumeGeometry(
+            out Vector3 center,
+            out Vector3 halfExtents,
+            out Quaternion rotation)
+        {
+            center = Vector3.zero;
+            halfExtents = Vector3.zero;
+            rotation = Quaternion.identity;
+            if (!TryResolveAttackVolume(out BoxCollider volume) || volume.transform == null)
+                return false;
+
+            Vector3 scale = volume.transform.lossyScale;
+            Vector3 size = volume.size;
+            center = volume.transform.TransformPoint(volume.center);
+            halfExtents = Vector3.Scale(size, new Vector3(
+                Mathf.Abs(scale.x),
+                Mathf.Abs(scale.y),
+                Mathf.Abs(scale.z))) * 0.5f;
+            rotation = volume.transform.rotation;
+            return IsFinite(center) && IsFinite(halfExtents) &&
+                halfExtents.x > 0f && halfExtents.y > 0f && halfExtents.z > 0f;
+        }
+
         private bool ValidateConfiguration()
         {
             if (_characterController == null ||
                 _participationState == null ||
                 _combatState == null ||
-                !IsPositiveFinite(attackReachMeters) ||
-                !IsPositiveFinite(frontToleranceDegrees) ||
-                frontToleranceDegrees > 90f ||
-                !IsPositiveFinite(fallbackAttackLockDurationSeconds) ||
-                !IsPositiveFinite(maximumAnimationDrivenLockSeconds) ||
+                !IsPositiveFinite(windupDurationSeconds) ||
+                !IsPositiveFinite(activeDurationSeconds) ||
+                !IsPositiveFinite(recoveryDurationSeconds) ||
                 !IsNonNegativeFinite(knockbackDistanceMeters) ||
                 !IsPositiveFinite(knockbackDurationSeconds) ||
                 !IsNonNegativeFinite(impactDebugDisplayDurationSeconds))
             {
                 _log.Error(
-                    "Actor attack mechanic requires a CharacterController, participation state, positive finite reach and front tolerance in (0, 90].",
+                    "Actor attack mechanic requires its Actor components and positive finite attack phase durations.",
                     LogFields.Field("actorRoot", gameObject.name),
                     LogFields.Field("characterControllerAvailable", _characterController != null),
                     LogFields.Field("participationStateAvailable", _participationState != null),
-                    LogFields.Field("attackReachMeters", attackReachMeters),
-                    LogFields.Field("frontToleranceDegrees", frontToleranceDegrees));
+                    LogFields.Field("combatStateAvailable", _combatState != null),
+                    LogFields.Field("windupDurationSeconds", windupDurationSeconds),
+                    LogFields.Field("activeDurationSeconds", activeDurationSeconds),
+                    LogFields.Field("recoveryDurationSeconds", recoveryDurationSeconds));
                 return false;
             }
 
@@ -686,15 +848,6 @@ namespace PEGA.Attacks.Runtime
                 LogFields.Field("exceptionType", exception.GetType().FullName),
                 LogFields.Field("exceptionMessage", exception.Message));
         }
-
-        private void OnDestroy()
-        {
-            _attemptEvents?.Clear();
-            _resolvedEvents?.Clear();
-            _attemptEvents = null;
-            _resolvedEvents = null;
-        }
-
         private void CacheImpactDebug(PegaActorAttackResolution resolution)
         {
             _lastImpactOrigin = resolution.Origin;
@@ -702,11 +855,15 @@ namespace PEGA.Attacks.Runtime
             _lastImpactResult = resolution.Result;
             _lastImpactAtSeconds = Time.timeAsDouble;
             _hasLastImpactDebug = true;
+            if (!_hasLastAttackVolume && TryGetVolumeGeometry(
+                    out _lastAttackVolumeCenter,
+                    out _lastAttackVolumeHalfExtents,
+                    out _lastAttackVolumeRotation))
+                _hasLastAttackVolume = true;
 
-            int contactCount = resolution.Contacts.Count;
-            _lastImpactContacts = new PegaActorAttackContact[contactCount];
-            for (int index = 0; index < contactCount; index++)
-                _lastImpactContacts[index] = resolution.Contacts[index];
+            _lastImpactContacts.Clear();
+            for (int index = 0; index < resolution.Contacts.Count; index++)
+                _lastImpactContacts.Add(resolution.Contacts[index]);
         }
 
         private void OnDrawGizmos()
@@ -719,66 +876,46 @@ namespace PEGA.Attacks.Runtime
 
         private void DrawAttackRegion()
         {
-            if (!IsPositiveFinite(attackReachMeters))
+            if (!TryGetVolumeGeometry(out Vector3 center, out Vector3 halfExtents, out Quaternion rotation))
                 return;
 
-            Color liveColor = _hasPendingAttack
-                ? new Color(1f, 0.72f, 0.12f, 0.9f)
-                : new Color(1f, 0.15f, 0.15f, 0.45f);
-            DrawAttackRegion(GetImpactOrigin(), GetPlanarForward(), liveColor);
+            Color liveColor = _currentPhase switch
+            {
+                PegaActorAttackPhase.Active => new Color(1f, 0.72f, 0.12f, 0.95f),
+                PegaActorAttackPhase.Windup => new Color(1f, 0.45f, 0.08f, 0.8f),
+                _ => new Color(1f, 0.15f, 0.15f, 0.5f)
+            };
+            DrawBox(center, halfExtents, rotation, liveColor);
 
             double debugAgeSeconds = Time.timeAsDouble - _lastImpactAtSeconds;
-            if (!_hasLastImpactDebug || impactDebugDisplayDurationSeconds <= 0f ||
+            if (!_hasLastImpactDebug || !_hasLastAttackVolume || impactDebugDisplayDurationSeconds <= 0f ||
                 debugAgeSeconds < 0d || debugAgeSeconds > impactDebugDisplayDurationSeconds)
                 return;
 
             Color impactColor = _lastImpactResult switch
             {
-                PegaActorAttackResultKind.Hit => new Color(0.15f, 1f, 0.25f, 0.85f),
-                PegaActorAttackResultKind.Ignored => new Color(1f, 0.72f, 0.12f, 0.85f),
-                _ => new Color(1f, 0.15f, 0.15f, 0.85f)
+                PegaActorAttackResultKind.Hit => new Color(0.15f, 1f, 0.25f, 0.95f),
+                PegaActorAttackResultKind.Ignored => new Color(1f, 0.72f, 0.12f, 0.9f),
+                _ => new Color(1f, 0.15f, 0.15f, 0.9f)
             };
-            DrawAttackRegion(_lastImpactOrigin, _lastImpactDirection, impactColor);
+            DrawBox(_lastAttackVolumeCenter, _lastAttackVolumeHalfExtents, _lastAttackVolumeRotation, impactColor);
             DrawLastImpactContacts();
         }
 
-        private void DrawAttackRegion(Vector3 origin, Vector3 forward, Color color)
+        private static void DrawBox(Vector3 center, Vector3 halfExtents, Quaternion rotation, Color color)
         {
-            if (!IsPositiveFinite(attackReachMeters))
-                return;
-
-            forward.y = 0f;
-            if (forward.sqrMagnitude > 0.000001f)
-                forward.Normalize();
-
+            Matrix4x4 previousMatrix = Gizmos.matrix;
+            Color previousColor = Gizmos.color;
+            Gizmos.matrix = Matrix4x4.TRS(center, rotation, Vector3.one);
             Gizmos.color = color;
-            Gizmos.DrawWireSphere(origin, attackReachMeters);
-            if (forward.sqrMagnitude <= 0.000001f)
-                return;
-
-            Vector3 left = Quaternion.AngleAxis(-frontToleranceDegrees, Vector3.up) * forward;
-            Vector3 right = Quaternion.AngleAxis(frontToleranceDegrees, Vector3.up) * forward;
-            Gizmos.DrawRay(origin, left * attackReachMeters);
-            Gizmos.DrawRay(origin, right * attackReachMeters);
-
-            const int arcSegments = 24;
-            Vector3 previousPoint = origin + left * attackReachMeters;
-            for (int segment = 1; segment <= arcSegments; segment++)
-            {
-                float t = segment / (float)arcSegments;
-                float angle = Mathf.Lerp(-frontToleranceDegrees, frontToleranceDegrees, t);
-                Vector3 point = origin +
-                    Quaternion.AngleAxis(angle, Vector3.up) * forward * attackReachMeters;
-                Gizmos.DrawLine(previousPoint, point);
-                previousPoint = point;
-            }
-
-            Gizmos.DrawSphere(origin, 0.045f);
+            Gizmos.DrawWireCube(Vector3.zero, halfExtents * 2f);
+            Gizmos.matrix = previousMatrix;
+            Gizmos.color = previousColor;
         }
 
         private void DrawLastImpactContacts()
         {
-            for (int index = 0; index < _lastImpactContacts.Length; index++)
+            for (int index = 0; index < _lastImpactContacts.Count; index++)
             {
                 PegaActorAttackContact contact = _lastImpactContacts[index];
                 Gizmos.color = contact.WasApplied
@@ -787,6 +924,13 @@ namespace PEGA.Attacks.Runtime
                 Gizmos.DrawSphere(contact.ContactPoint, 0.07f);
                 Gizmos.DrawWireSphere(contact.ContactPoint, 0.13f);
             }
+        }
+
+        private sealed class RaycastHitDistanceComparer : IComparer<RaycastHit>
+        {
+            public static readonly RaycastHitDistanceComparer Instance = new RaycastHitDistanceComparer();
+
+            public int Compare(RaycastHit left, RaycastHit right) => left.distance.CompareTo(right.distance);
         }
         private static bool IsPositiveFinite(float value) =>
             value > 0f && !float.IsNaN(value) && !float.IsInfinity(value);
@@ -801,17 +945,3 @@ namespace PEGA.Attacks.Runtime
             !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

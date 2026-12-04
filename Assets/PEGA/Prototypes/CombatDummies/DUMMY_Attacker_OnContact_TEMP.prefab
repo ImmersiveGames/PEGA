@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 1516433012166788387}
   - component: {fileID: 6704670684697011081}
   - component: {fileID: 5696091776134600725}
+  - component: {fileID: 5496825654888780325}
   m_Layer: 0
   m_Name: DUMMY_Attacker_OnContact_TEMP
   m_TagString: Untagged
@@ -128,6 +129,8 @@ Transform:
   m_Children:
   - {fileID: 2036713345414856210}
   - {fileID: 67154531049525106}
+  - {fileID: 4910652851360357594}
+  - {fileID: 2257312096392779271}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4638050906216601747
@@ -199,7 +202,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Actors.Runtime.PegaActorCombatState
   attackCapacity: 1
   resistance: 1
+  knockbackDelaySeconds: 0.2
+  knockdownToSeatedDurationSeconds: 4.65
   incapacitationDurationSeconds: 3
+  recoveryDurationSeconds: 1.4667
   recoveryProtectionDurationSeconds: 0.8
   showTargetHitAreaWhenUnselected: 1
 --- !u!143 &6704670684697011081
@@ -240,14 +246,92 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Attacks.Runtime.PegaActorAttackMechanic
   intentSource: {fileID: 0}
-  attackReachMeters: 1.5
-  frontToleranceDegrees: 80
-  fallbackAttackLockDurationSeconds: 0.75
-  maximumAnimationDrivenLockSeconds: 2.5
+  windupDurationSeconds: 0.3
+  activeDurationSeconds: 0.18
+  recoveryDurationSeconds: 0.72
   knockbackDistanceMeters: 0.65
   knockbackDurationSeconds: 0.22
   showRegionWhenUnselected: 1
   impactDebugDisplayDurationSeconds: 1.5
+--- !u!114 &5496825654888780325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616141625456458869}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b03c42a573917ab42a5bb797d3ff9311, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Prototypes.CombatDummies.PegaCombatDummyIncapacitationFeedback
+  incapacitatedColor: {r: 1, g: 0, b: 0, a: 1}
+--- !u!1 &3483532898498269698
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4910652851360357594}
+  - component: {fileID: 3114860026477052823}
+  - component: {fileID: 6703019828546170420}
+  m_Layer: 0
+  m_Name: Attack Hitbox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4910652851360357594
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3483532898498269698}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8498674803619271086}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &3114860026477052823
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3483532898498269698}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 1.4, y: 1.8, z: 1.4}
+  m_Center: {x: 0, y: 1, z: 0.8}
+--- !u!114 &6703019828546170420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3483532898498269698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96d13bb2e8864df687c8447702c4c370, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Attacks.Runtime.PegaActorAttackVolume
 --- !u!1 &8610541393446958467
 GameObject:
   m_ObjectHideFlags: 0
@@ -342,3 +426,65 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d67f8a8c8d45ff488251c2f6bba7d73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Prototypes.CombatDummies.PegaCombatDummyContactAttack
+--- !u!1001 &433436732020500122
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8498674803619271086}
+    m_Modifications:
+    - target: {fileID: 610401430687787224, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_Name
+      value: Seated Incapacitation Meter
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+--- !u!4 &2257312096392779271 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+  m_PrefabInstance: {fileID: 433436732020500122}
+  m_PrefabAsset: {fileID: 0}

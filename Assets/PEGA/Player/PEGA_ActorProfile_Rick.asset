@@ -20,5 +20,6 @@ MonoBehaviour:
   actorRole: 10
   baseContentParts:
   - {fileID: 11400000, guid: f0857cb35b9ad7e439d3a7337faccd52, type: 2}
+  - {fileID: 11400000, guid: 2ba1ad1d7133f414ba91cbfad4c884b9, type: 2}
   compositionParts: []
   legacyPresentationPrefab: {fileID: 0}

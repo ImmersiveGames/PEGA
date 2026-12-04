@@ -198,7 +198,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Actors.Runtime.PegaActorCombatState
   attackCapacity: 1
   resistance: 1
+  knockbackDelaySeconds: 0.2
+  knockdownToSeatedDurationSeconds: 4.65
   incapacitationDurationSeconds: 3
+  recoveryDurationSeconds: 1.4667
   recoveryProtectionDurationSeconds: 0.8
   showTargetHitAreaWhenUnselected: 1
 --- !u!114 &292519528217743532
@@ -269,13 +272,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Attacks.Runtime.PegaActorAttackMechanic
   intentSource: {fileID: 8844112300012345671}
-  attackReachMeters: 1.25
-  frontToleranceDegrees: 55
-  fallbackAttackLockDurationSeconds: 0.75
-  maximumAnimationDrivenLockSeconds: 2.5
+  windupDurationSeconds: 0.3
+  activeDurationSeconds: 0.18
+  recoveryDurationSeconds: 0.72
   knockbackDistanceMeters: 0.45
   knockbackDurationSeconds: 0.2
   showRegionWhenUnselected: 1
+  impactDebugDisplayDurationSeconds: 1.5
 --- !u!1 &8403981895630287029
 GameObject:
   m_ObjectHideFlags: 0
@@ -307,7 +310,3 @@ Transform:
   m_Children: []
   m_Father: {fileID: 204453196786921340}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-
-
-
-

@@ -9,20 +9,32 @@ namespace PEGA.Attacks.Runtime
 {
     public readonly struct PegaActorAttackIntent
     {
-        private PegaActorAttackIntent(bool isRequested, ActorOccurrenceId? targetOccurrenceId)
-        { IsRequested = isRequested; TargetOccurrenceId = targetOccurrenceId; }
+        private PegaActorAttackIntent(bool isRequested) => IsRequested = isRequested;
         public bool IsRequested { get; }
-        public ActorOccurrenceId? TargetOccurrenceId { get; }
         public static PegaActorAttackIntent None => default;
-        public static PegaActorAttackIntent Request => new PegaActorAttackIntent(true, null);
-        public static PegaActorAttackIntent RequestFor(ActorOccurrenceId id) => new PegaActorAttackIntent(true, id);
+        public static PegaActorAttackIntent Request => new PegaActorAttackIntent(true);
     }
 
     public interface IPegaActorAttackIntentSource
-    { bool TryGetIntent(out PegaActorAttackIntent intent); }
+    {
+        bool TryGetIntent(out PegaActorAttackIntent intent);
+    }
+
+    public enum PegaActorAttackPhase
+    {
+        Ready = 0,
+        Windup = 10,
+        Active = 20,
+        Recovery = 30
+    }
 
     public enum PegaActorAttackResultKind
-    { Unavailable = 0, Miss = 10, Hit = 20, Ignored = 30 }
+    {
+        Unavailable = 0,
+        Miss = 10,
+        Hit = 20,
+        Ignored = 30
+    }
 
     public readonly struct PegaActorAttackContact
     {

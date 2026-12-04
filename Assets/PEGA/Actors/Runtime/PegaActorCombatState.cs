@@ -1,5 +1,6 @@
 using Immersive.Logging.Loggers;
 using System;
+using Immersive.Foundation.Timing;
 using Immersive.Logging.Records;
 using PEGA.Diagnostics;
 using PEGA.Movement.Actor;
@@ -22,12 +23,24 @@ namespace PEGA.Actors.Runtime
         [Tooltip("Resistência necessária para não ser incapacitado por este Actor.")]
         private int resistance = 1;
 
+        [SerializeField, Min(0.01f)]
+        [Tooltip("Atraso do knockback contado em gameplay após o início da queda.")]
+        private float knockbackDelaySeconds = 0.2f;
+
+        [SerializeField, Min(0.01f)]
+        [Tooltip("Duração de gameplay da queda e do sentar antes de começar o timer de incapacidade sentada.")]
+        private float knockdownToSeatedDurationSeconds = 4.65f;
+
         [SerializeField, Min(0.1f)]
-        [Tooltip("Tempo em segundos até este Actor se recuperar automaticamente após ser incapacitado.")]
+        [Tooltip("Tempo em que o Actor permanece incapacitado após a queda.")]
         private float incapacitationDurationSeconds = 3f;
 
+        [SerializeField, Min(0.01f)]
+        [Tooltip("Duração de gameplay da recuperação em pé. Mantém o Actor sem ações enquanto o feedback GetUp toca.")]
+        private float recoveryDurationSeconds = 1.4667f;
+
         [SerializeField, Min(0f)]
-        [Tooltip("Proteção contra novos ataques após a recuperação, em segundos.")]
+        [Tooltip("Proteção contra novos ataques após completar a recuperação em pé, em segundos.")]
         private float recoveryProtectionDurationSeconds = 0.8f;
 
         [SerializeField]
@@ -36,24 +49,37 @@ namespace PEGA.Actors.Runtime
 
         private PegaActorParticipationState _participationState;
         private PegaActorCombatModel _model;
+        private TimerScheduler _combatTimerScheduler;
+        private CountdownTimer _knockbackDelayTimer;
+        private CountdownTimer _knockdownToSeatedTimer;
+        private CountdownTimer _incapacitationTimer;
+        private CountdownTimer _recoveryTimer;
         private ScopedLogger _log;
-        private bool _recoveryAnimationGate;
-        private bool _knockdownPresentationPending;
-        private bool _knockdownImpactReached;
         private bool _hasQueuedKnockback;
         private Vector3 _queuedKnockbackDirection;
         private float _queuedKnockbackDistanceMeters;
         private float _queuedKnockbackDurationSeconds;
 
         public event Action<PegaActorCombatState> IncapacitationStarted;
+        public event Action<PegaActorCombatState> SeatedIncapacitationStarted;
+        public event Action<PegaActorCombatState> IncapacitationEnded;
 
         public PegaActorCombatModel Model => _model;
+        public PegaActorCombatPhase CurrentPhase => _model != null
+            ? _model.CurrentPhase
+            : PegaActorCombatPhase.Unavailable;
         public bool IsIncapacitated => _model != null && _model.IsIncapacitated;
         public bool IsAttackProtected => _model != null && _model.IsAttackProtected(Time.timeAsDouble);
-        public bool CanMove => _model != null && !_model.IsIncapacitated && !_recoveryAnimationGate;
-        public bool CanAttack => _model != null && !_model.IsIncapacitated && !_recoveryAnimationGate;
-        public bool CanInteract => _model != null && !_model.IsIncapacitated && !_recoveryAnimationGate;
-        public bool CanBeAssisted => IsIncapacitated;
+        public bool CanMove => _model != null && _model.CanAct;
+        public bool CanAttack => _model != null && _model.CanAct;
+        public bool CanInteract => _model != null && _model.CanAct;
+        public bool CanBeAssisted => _model != null && _model.CanBeAssisted;
+        public bool IsSeatedIncapacitated => CurrentPhase == PegaActorCombatPhase.Incapacitated;
+        public float SeatedIncapacitationDurationSeconds => incapacitationDurationSeconds;
+        public float SeatedIncapacitationRemainingSeconds =>
+            IsSeatedIncapacitated && _incapacitationTimer != null
+                ? Mathf.Clamp(_incapacitationTimer.RemainingSeconds, 0f, incapacitationDurationSeconds)
+                : 0f;
 
         private void OnDrawGizmos()
         {
@@ -162,64 +188,18 @@ namespace PEGA.Actors.Runtime
             Gizmos.DrawLine(top + bitangent * worldRadius, bottom + bitangent * worldRadius);
             Gizmos.DrawLine(top - bitangent * worldRadius, bottom - bitangent * worldRadius);
         }
-        internal void SetRecoveryAnimationGate(bool active)
+
+        private void OnDestroy()
         {
-            _recoveryAnimationGate = active;
-        }
-
-        internal void NotifyKnockdownPresentationUnavailable()
-        {
-            _knockdownPresentationPending = false;
-            _knockdownImpactReached = false;
-            if (_hasQueuedKnockback)
-                ApplyQueuedKnockback(false, out _);
-        }
-
-        internal bool NotifyKnockdownImpact()
-        {
-            if (!_knockdownPresentationPending || _model == null)
-                return false;
-
-            if (!_model.IsIncapacitated)
-            {
-                CancelKnockdownPresentation();
-                return false;
-            }
-
-            _knockdownImpactReached = true;
-            if (!_hasQueuedKnockback)
-                return true;
-
-            _knockdownPresentationPending = false;
-            _knockdownImpactReached = false;
-            return ApplyQueuedKnockback(true, out _);
-        }
-
-        internal void NotifyKnockdownAnimationCompleted()
-        {
-            if (_knockdownPresentationPending && _hasQueuedKnockback)
-            {
-                _log.Warning(
-                    "Knockdown animation completed without applying its pending impact event; queued knockback was discarded.",
-                    LogFields.Field("actorRoot", gameObject.name));
-                _hasQueuedKnockback = false;
-            }
-
-            _knockdownPresentationPending = false;
-            _knockdownImpactReached = false;
-        }
-
-        internal void CancelKnockdownPresentation()
-        {
-            _knockdownPresentationPending = false;
-            _knockdownImpactReached = false;
-            _hasQueuedKnockback = false;
-        }
-
-        private void OnDisable()
-        {
-            CancelKnockdownPresentation();
-            _recoveryAnimationGate = false;
+            if (_knockbackDelayTimer != null)
+                _knockbackDelayTimer.Completed -= OnKnockbackDelayElapsed;
+            if (_knockdownToSeatedTimer != null)
+                _knockdownToSeatedTimer.Completed -= OnKnockdownToSeatedElapsed;
+            if (_incapacitationTimer != null)
+                _incapacitationTimer.Completed -= OnIncapacitationCountdownCompleted;
+            if (_recoveryTimer != null)
+                _recoveryTimer.Completed -= OnRecoveryCountdownCompleted;
+            _combatTimerScheduler?.Clear();
         }
 
         private void Awake()
@@ -230,19 +210,22 @@ namespace PEGA.Actors.Runtime
             if (_participationState == null ||
                 attackCapacity < 0 ||
                 resistance < 1 ||
-                incapacitationDurationSeconds <= 0f ||
-                recoveryProtectionDurationSeconds < 0f ||
-                float.IsNaN(incapacitationDurationSeconds) ||
-                float.IsInfinity(incapacitationDurationSeconds) ||
-                float.IsNaN(recoveryProtectionDurationSeconds) ||
-                float.IsInfinity(recoveryProtectionDurationSeconds))
+                !IsPositiveFinite(knockbackDelaySeconds) ||
+                !IsPositiveFinite(knockdownToSeatedDurationSeconds) ||
+                knockdownToSeatedDurationSeconds < knockbackDelaySeconds ||
+                !IsPositiveFinite(incapacitationDurationSeconds) ||
+                !IsPositiveFinite(recoveryDurationSeconds) ||
+                !IsNonNegativeFinite(recoveryProtectionDurationSeconds))
             {
                 _log.Error(
-                    "Actor combat state requires valid capacity, resistance and recovery settings.",
+                    "Actor combat state requires valid capacity, resistance and combat phase durations.",
                     LogFields.Field("actorRoot", gameObject.name),
                     LogFields.Field("attackCapacity", attackCapacity),
                     LogFields.Field("resistance", resistance),
+                    LogFields.Field("knockbackDelaySeconds", knockbackDelaySeconds),
+                    LogFields.Field("knockdownToSeatedDurationSeconds", knockdownToSeatedDurationSeconds),
                     LogFields.Field("incapacitationDurationSeconds", incapacitationDurationSeconds),
+                    LogFields.Field("recoveryDurationSeconds", recoveryDurationSeconds),
                     LogFields.Field("recoveryProtectionDurationSeconds", recoveryProtectionDurationSeconds));
                 enabled = false;
                 return;
@@ -251,61 +234,115 @@ namespace PEGA.Actors.Runtime
             _model = new PegaActorCombatModel(
                 attackCapacity,
                 resistance,
-                incapacitationDurationSeconds,
                 recoveryProtectionDurationSeconds);
+            _combatTimerScheduler = new TimerScheduler();
+            _knockbackDelayTimer = new CountdownTimer(knockbackDelaySeconds, TimerTimeMode.Scaled);
+            _knockdownToSeatedTimer = new CountdownTimer(knockdownToSeatedDurationSeconds, TimerTimeMode.Scaled);
+            _incapacitationTimer = new CountdownTimer(incapacitationDurationSeconds, TimerTimeMode.Scaled);
+            _recoveryTimer = new CountdownTimer(recoveryDurationSeconds, TimerTimeMode.Scaled);
+            _knockbackDelayTimer.Completed += OnKnockbackDelayElapsed;
+            _knockdownToSeatedTimer.Completed += OnKnockdownToSeatedElapsed;
+            _incapacitationTimer.Completed += OnIncapacitationCountdownCompleted;
+            _recoveryTimer.Completed += OnRecoveryCountdownCompleted;
+
             _log.Info(
                 "Actor combat state initialized.",
                 LogFields.Field("actorRoot", gameObject.name),
                 LogFields.Field("attackCapacity", attackCapacity),
                 LogFields.Field("resistance", resistance),
+                LogFields.Field("knockbackDelaySeconds", knockbackDelaySeconds),
+                LogFields.Field("knockdownToSeatedDurationSeconds", knockdownToSeatedDurationSeconds),
                 LogFields.Field("incapacitationDurationSeconds", incapacitationDurationSeconds),
+                LogFields.Field("recoveryDurationSeconds", recoveryDurationSeconds),
                 LogFields.Field("recoveryProtectionDurationSeconds", recoveryProtectionDurationSeconds));
         }
 
         private void Update()
         {
-            if (_model == null)
+            _combatTimerScheduler?.Tick(Time.deltaTime, Time.unscaledDeltaTime);
+        }
+
+        private void StartTimer(CountdownTimer timer)
+        {
+            if (timer == null)
+                return;
+
+            _combatTimerScheduler.Register(timer);
+            timer.Start();
+        }
+
+        private void StopTimer(CountdownTimer timer)
+        {
+            if (timer == null)
+                return;
+
+            _combatTimerScheduler?.Unregister(timer);
+            timer.Stop();
+        }
+
+        private void OnKnockbackDelayElapsed()
+        {
+            StopTimer(_knockbackDelayTimer);
+            if (_model == null || !_model.IsIncapacitated)
             {
+                _hasQueuedKnockback = false;
                 return;
             }
 
-            bool wasIncapacitated = _model.IsIncapacitated;
-            _model.Tick(Time.timeAsDouble);
-            if (wasIncapacitated && !_model.IsIncapacitated)
-            {
-                if (_hasQueuedKnockback)
-                {
-                    _log.Warning(
-                        "Actor recovered before the knockdown impact event; pending knockback was discarded.",
-                        LogFields.Field("actorRoot", gameObject.name));
-                    _hasQueuedKnockback = false;
-                }
+            ApplyQueuedKnockback(out _);
+        }
 
-                _knockdownPresentationPending = false;
-                _knockdownImpactReached = false;
-                _log.Info(
-                    "Actor's incapacitation timer elapsed and recovery protection began.",
-                    LogFields.Field("actorRoot", gameObject.name),
-                    LogFields.Field("protectionSeconds", recoveryProtectionDurationSeconds));
-            }
+        private void OnKnockdownToSeatedElapsed()
+        {
+            StopTimer(_knockdownToSeatedTimer);
+            if (_model == null || !_model.BeginIncapacitated())
+                return;
+
+            _log.Info(
+                "Actor entered the seated incapacitation phase after the configured knockdown duration.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("durationSeconds", incapacitationDurationSeconds));
+            StartTimer(_incapacitationTimer);
+            SeatedIncapacitationStarted?.Invoke(this);
+        }
+        private void OnIncapacitationCountdownCompleted()
+        {
+            if (_model == null || !_model.Recover())
+                return;
+
+            StopTimer(_incapacitationTimer);
+            _log.Info(
+                "Actor incapacitation countdown elapsed and recovery began.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("recoveryDurationSeconds", recoveryDurationSeconds));
+            IncapacitationEnded?.Invoke(this);
+            StartTimer(_recoveryTimer);
+        }
+
+        private void OnRecoveryCountdownCompleted()
+        {
+            if (_model == null || !_model.CompleteRecovery(Time.timeAsDouble))
+                return;
+
+            StopTimer(_recoveryTimer);
+            _log.Info(
+                "Actor completed recovery and can act again.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("protectionSeconds", recoveryProtectionDurationSeconds));
         }
 
         public PegaActorCombatOutcome ReceiveAttack(PegaActorCombatModel attacker)
         {
             if (_model == null || _participationState == null || !_participationState.IsParticipating)
-            {
                 return PegaActorCombatOutcome.IgnoredUnavailable;
-            }
 
             PegaActorCombatOutcome outcome = _model.ReceiveAttack(attacker, Time.timeAsDouble);
             if (outcome == PegaActorCombatOutcome.Incapacitated)
             {
-                _knockdownPresentationPending = IncapacitationStarted != null;
-                _knockdownImpactReached = false;
-                if (_knockdownPresentationPending)
-                {
-                    IncapacitationStarted.Invoke(this);
-                }
+                _hasQueuedKnockback = false;
+                StartTimer(_knockbackDelayTimer);
+                StartTimer(_knockdownToSeatedTimer);
+                IncapacitationStarted?.Invoke(this);
             }
 
             if (outcome == PegaActorCombatOutcome.Incapacitated ||
@@ -317,7 +354,7 @@ namespace PEGA.Actors.Runtime
                     "Actor received a combat impact.",
                     LogFields.Field("actorRoot", gameObject.name),
                     LogFields.Field("outcome", outcome),
-                    LogFields.Field("isIncapacitated", _model.IsIncapacitated));
+                    LogFields.Field("phase", _model.CurrentPhase));
             }
 
             return outcome;
@@ -344,21 +381,21 @@ namespace PEGA.Actors.Runtime
             _queuedKnockbackDistanceMeters = distanceMeters;
             _queuedKnockbackDurationSeconds = durationSeconds;
             _hasQueuedKnockback = true;
-            if (_knockdownPresentationPending && !_knockdownImpactReached)
+
+            if (_model.CurrentPhase == PegaActorCombatPhase.Knockdown &&
+                _knockbackDelayTimer != null && _knockbackDelayTimer.IsRunning)
             {
                 _log.Debug(
-                    "Combat knockback is waiting for the ApplyPendingKnockback Animation Event.",
-                    LogFields.Field("actorRoot", gameObject.name));
+                    "Combat knockback is queued until its gameplay delay elapses.",
+                    LogFields.Field("actorRoot", gameObject.name),
+                    LogFields.Field("delaySeconds", knockbackDelaySeconds));
                 return true;
             }
 
-            bool impactEventReached = _knockdownImpactReached;
-            _knockdownPresentationPending = false;
-            _knockdownImpactReached = false;
-            return ApplyQueuedKnockback(impactEventReached, out diagnostic);
+            return ApplyQueuedKnockback(out diagnostic);
         }
 
-        private bool ApplyQueuedKnockback(bool atKnockdownImpactEvent, out string diagnostic)
+        private bool ApplyQueuedKnockback(out string diagnostic)
         {
             diagnostic = string.Empty;
             if (!_hasQueuedKnockback)
@@ -381,18 +418,19 @@ namespace PEGA.Actors.Runtime
                 return false;
             }
 
-            if (atKnockdownImpactEvent)
-            {
-                _log.Info(
-                    "Combat knockback began at the knockdown animation impact event.",
-                    LogFields.Field("actorRoot", gameObject.name));
-            }
-
+            _log.Info(
+                "Combat knockback began after its configured gameplay delay.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("distanceMeters", _queuedKnockbackDistanceMeters),
+                LogFields.Field("durationSeconds", _queuedKnockbackDurationSeconds));
             return true;
         }
 
         private static bool IsPositiveFinite(float value) =>
             value > 0f && !float.IsNaN(value) && !float.IsInfinity(value);
+
+        private static bool IsNonNegativeFinite(float value) =>
+            value >= 0f && !float.IsNaN(value) && !float.IsInfinity(value);
 
         private static bool IsFinite(float value) =>
             !float.IsNaN(value) && !float.IsInfinity(value);
@@ -423,6 +461,13 @@ namespace PEGA.Actors.Runtime
                 return false;
             }
 
+            StopTimer(_knockbackDelayTimer);
+            StopTimer(_knockdownToSeatedTimer);
+            StopTimer(_incapacitationTimer);
+            _hasQueuedKnockback = false;
+            IncapacitationEnded?.Invoke(this);
+            StartTimer(_recoveryTimer);
+
             helper._log.Info(
                 "Actor helped a teammate recover and both received temporary attack protection.",
                 LogFields.Field("helperActor", helper.gameObject.name),
@@ -432,6 +477,3 @@ namespace PEGA.Actors.Runtime
         }
     }
 }
-
-
-

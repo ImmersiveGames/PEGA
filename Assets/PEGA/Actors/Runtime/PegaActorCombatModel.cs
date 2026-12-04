@@ -11,55 +11,52 @@ namespace PEGA.Actors.Runtime
         Incapacitated = 40
     }
 
+    public enum PegaActorCombatPhase
+    {
+        Unavailable = 0,
+        Active = 10,
+        Knockdown = 20,
+        Incapacitated = 30,
+        Recovery = 40
+    }
+
     /// <summary>
     /// Framework-independent combat state and rules for one Actor occurrence.
-    /// It contains no Unity objects so the threshold and recovery rules remain reusable.
+    /// Gameplay phases are authoritative here; animation is presentation only.
     /// </summary>
     public sealed class PegaActorCombatModel
     {
         private readonly int _attackCapacity;
         private readonly int _resistance;
-        private readonly double _incapacitationDurationSeconds;
         private readonly double _recoveryProtectionDurationSeconds;
-        private double _incapacitatedUntilSeconds;
         private double _protectedUntilSeconds;
 
         public PegaActorCombatModel(
             int attackCapacity,
             int resistance,
-            double incapacitationDurationSeconds,
             double recoveryProtectionDurationSeconds)
         {
             if (attackCapacity < 0)
-            {
                 throw new ArgumentOutOfRangeException(nameof(attackCapacity));
-            }
-
             if (resistance < 1)
-            {
                 throw new ArgumentOutOfRangeException(nameof(resistance));
-            }
-
-            if (!IsPositiveFinite(incapacitationDurationSeconds))
-            {
-                throw new ArgumentOutOfRangeException(nameof(incapacitationDurationSeconds));
-            }
-
             if (!IsNonNegativeFinite(recoveryProtectionDurationSeconds))
-            {
                 throw new ArgumentOutOfRangeException(nameof(recoveryProtectionDurationSeconds));
-            }
 
             _attackCapacity = attackCapacity;
             _resistance = resistance;
-            _incapacitationDurationSeconds = incapacitationDurationSeconds;
             _recoveryProtectionDurationSeconds = recoveryProtectionDurationSeconds;
+            CurrentPhase = PegaActorCombatPhase.Active;
         }
 
         public int AttackCapacity => _attackCapacity;
         public int Resistance => _resistance;
-        public bool IsIncapacitated { get; private set; }
-        public bool CanAct => !IsIncapacitated;
+        public PegaActorCombatPhase CurrentPhase { get; private set; }
+        public bool IsIncapacitated =>
+            CurrentPhase == PegaActorCombatPhase.Knockdown ||
+            CurrentPhase == PegaActorCombatPhase.Incapacitated;
+        public bool CanBeAssisted => IsIncapacitated;
+        public bool CanAct => CurrentPhase == PegaActorCombatPhase.Active;
 
         public bool IsAttackProtected(double nowSeconds) =>
             IsFinite(nowSeconds) && nowSeconds < _protectedUntilSeconds;
@@ -68,51 +65,54 @@ namespace PEGA.Actors.Runtime
             PegaActorCombatModel attacker,
             double nowSeconds)
         {
-            if (attacker == null || !IsFinite(nowSeconds))
-            {
+            if (attacker == null || !IsFinite(nowSeconds) || !attacker.CanAct)
                 return PegaActorCombatOutcome.IgnoredUnavailable;
-            }
 
-            Tick(nowSeconds);
-            attacker.Tick(nowSeconds);
-
-            if (attacker.IsIncapacitated)
+            if (!CanAct)
             {
-                return PegaActorCombatOutcome.IgnoredUnavailable;
-            }
-
-            if (IsIncapacitated)
-            {
-                return PegaActorCombatOutcome.IgnoredIncapacitated;
+                return IsIncapacitated
+                    ? PegaActorCombatOutcome.IgnoredIncapacitated
+                    : PegaActorCombatOutcome.IgnoredProtected;
             }
 
             if (IsAttackProtected(nowSeconds))
-            {
                 return PegaActorCombatOutcome.IgnoredProtected;
-            }
 
             if (attacker.AttackCapacity < Resistance)
-            {
                 return PegaActorCombatOutcome.KnockbackOnly;
-            }
 
-            IsIncapacitated = true;
-            _incapacitatedUntilSeconds = nowSeconds + _incapacitationDurationSeconds;
+            CurrentPhase = PegaActorCombatPhase.Knockdown;
             return PegaActorCombatOutcome.Incapacitated;
         }
 
-        public void Tick(double nowSeconds)
+        internal bool BeginIncapacitated()
         {
-            if (!IsFinite(nowSeconds) || !IsIncapacitated || nowSeconds < _incapacitatedUntilSeconds)
-            {
-                return;
-            }
+            if (CurrentPhase != PegaActorCombatPhase.Knockdown)
+                return false;
 
-            IsIncapacitated = false;
+            CurrentPhase = PegaActorCombatPhase.Incapacitated;
+            return true;
+        }
+
+        internal bool Recover()
+        {
+            if (!IsIncapacitated)
+                return false;
+
+            CurrentPhase = PegaActorCombatPhase.Recovery;
+            return true;
+        }
+
+        internal bool CompleteRecovery(double nowSeconds)
+        {
+            if (!IsFinite(nowSeconds) || CurrentPhase != PegaActorCombatPhase.Recovery)
+                return false;
+
+            CurrentPhase = PegaActorCombatPhase.Active;
             _protectedUntilSeconds = Math.Max(
                 _protectedUntilSeconds,
-                _incapacitatedUntilSeconds + _recoveryProtectionDurationSeconds);
-            _incapacitatedUntilSeconds = 0d;
+                nowSeconds + _recoveryProtectionDurationSeconds);
+            return true;
         }
 
         public static bool TryAssist(
@@ -123,30 +123,21 @@ namespace PEGA.Actors.Runtime
         {
             if (helper == null || target == null || ReferenceEquals(helper, target) ||
                 !sameAssistGroup || !IsFinite(nowSeconds))
-            {
                 return false;
-            }
 
-            helper.Tick(nowSeconds);
-            target.Tick(nowSeconds);
-            if (helper.IsIncapacitated || !target.IsIncapacitated)
-            {
+            if (!helper.CanAct || !target.CanBeAssisted || !target.Recover())
                 return false;
-            }
 
-            target.IsIncapacitated = false;
-            target._protectedUntilSeconds = Math.Max(
-                target._protectedUntilSeconds,
-                nowSeconds + target._recoveryProtectionDurationSeconds);
-            target._incapacitatedUntilSeconds = 0d;
             helper._protectedUntilSeconds = Math.Max(
                 helper._protectedUntilSeconds,
                 nowSeconds + helper._recoveryProtectionDurationSeconds);
             return true;
         }
 
-        private static bool IsPositiveFinite(double value) => value > 0d && IsFinite(value);
-        private static bool IsNonNegativeFinite(double value) => value >= 0d && IsFinite(value);
-        private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
+        private static bool IsNonNegativeFinite(double value) =>
+            value >= 0d && IsFinite(value);
+
+        private static bool IsFinite(double value) =>
+            !double.IsNaN(value) && !double.IsInfinity(value);
     }
 }
