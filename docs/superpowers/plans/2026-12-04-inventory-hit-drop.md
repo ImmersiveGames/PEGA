@@ -1,7 +1,7 @@
 # Feature Implementation Plan: Inventário cai ao receber impacto
 
 **Required subskill:** superpowers:executing-plans
-**Status:** Plano pronto para revisão do usuário; runtime ainda não alterado.
+**Status:** Aprovado; implementação no branch codex/pega-inventory-drop. Compilação Unity CLI passou; Play Mode manual pendente.
 **Goal:** Reduzir a coleta para 0,25 segundo e lançar fisicamente todos os itens já carregados quando o Actor recebe um impacto válido.
 **Architecture:** PegaActorCombatState publica um evento síncrono apenas para impactos aceitos; PegaActorPhysicalInventory assina no mesmo Actor e solta cada PegaObjectEntryPhysicalItem; o item restaura o estado físico e recebe velocidades lineares e angulares calibráveis.
 **Tech stack:** Unity 6000.6.10f1, C#, Rigidbody, Unity Editor CLI, PEGA PegaLogging.
