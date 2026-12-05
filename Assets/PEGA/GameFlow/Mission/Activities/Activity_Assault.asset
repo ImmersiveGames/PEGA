@@ -23,5 +23,5 @@ MonoBehaviour:
   activityContentProfile: {fileID: 11400000, guid: 3d5f594e3411a8e45b8e070a05659839, type: 2}
   playerRelocationPolicy: 0
   activityEntryReadinessPolicy: 0
-  visualTransitionMode: 0
+  visualTransitionMode: 10
   transitionGateMode: 10
