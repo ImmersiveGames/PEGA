@@ -39,7 +39,7 @@ namespace PEGA.Player.Perception
 
         [SerializeField, Min(0.1f)]
         [Tooltip("Vertical discovery reach below the CharacterController interaction origin (m).")]
-        private float verticalReachBelowMeters = 1.0f;
+        private float verticalReachBelowMeters = 1.5f;
 
         [SerializeField]
         [Tooltip("Physics layers that can contain physical Object Entry colliders.")]
@@ -340,7 +340,7 @@ namespace PEGA.Player.Perception
             forwardDepthMeters = PositiveFiniteOrDefault(forwardDepthMeters, 2.5f);
             lateralHalfWidthMeters = PositiveFiniteOrDefault(lateralHalfWidthMeters, 0.8f);
             verticalReachAboveMeters = PositiveFiniteOrDefault(verticalReachAboveMeters, 1.5f);
-            verticalReachBelowMeters = PositiveFiniteOrDefault(verticalReachBelowMeters, 1.0f);
+            verticalReachBelowMeters = PositiveFiniteOrDefault(verticalReachBelowMeters, 1.5f);
         }
 
         private static float PositiveFiniteOrDefault(float value, float fallback) =>

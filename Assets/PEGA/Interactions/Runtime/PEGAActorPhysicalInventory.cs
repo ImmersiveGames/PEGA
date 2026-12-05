@@ -122,6 +122,7 @@ namespace PEGA.Interactions.Runtime
             }
 
             List<string> droppedItemIds = new List<string>(itemCount);
+            List<string> droppedItemLaunchDetails = new List<string>(itemCount);
             bool inventoryChanged = false;
             for (int index = itemCount - 1; index >= 0; index--)
             {
@@ -151,6 +152,9 @@ namespace PEGA.Interactions.Runtime
                 }
 
                 droppedItemIds.Add(item.ObjectEntryId.ToString());
+                string positionText = item.transform.position.ToString("F2");
+                string velocityText = launchVelocity.ToString("F2");
+                droppedItemLaunchDetails.Add($"{item.ObjectEntryId}@{positionText} velocity={velocityText}");
                 _items.RemoveAt(index);
                 inventoryChanged = true;
             }
@@ -173,7 +177,8 @@ namespace PEGA.Interactions.Runtime
                 LogFields.Field("actorRoot", gameObject.name),
                 LogFields.Field("outcome", outcome),
                 LogFields.Field("droppedItemCount", droppedItemIds.Count),
-                LogFields.Field("objectEntryIds", string.Join(", ", droppedItemIds)));
+                LogFields.Field("objectEntryIds", string.Join(", ", droppedItemIds)),
+                LogFields.Field("dropPositionsAndVelocities", string.Join(" | ", droppedItemLaunchDetails)));
         }
 
         private static Vector3 GetDropDirection(Transform actorTransform, int itemIndex, int itemCount)

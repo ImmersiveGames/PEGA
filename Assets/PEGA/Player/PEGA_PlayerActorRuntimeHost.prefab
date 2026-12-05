@@ -300,6 +300,9 @@ MonoBehaviour:
   capacity: 5
   carriedItemAnchorOffset: {x: 0, y: 1.15, z: 0}
   carriedItemSpacingMeters: 0.25
+  dropVerticalSpeedMetersPerSecond: 4
+  dropHorizontalSpeedMetersPerSecond: 2.5
+  dropSpinSpeedDegreesPerSecond: 720
 --- !u!114 &3234478608944802830
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -328,7 +331,7 @@ MonoBehaviour:
   forwardDepthMeters: 2.5
   lateralHalfWidthMeters: 0.8
   verticalReachAboveMeters: 1.5
-  verticalReachBelowMeters: 1
+  verticalReachBelowMeters: 1.5
   candidateLayers:
     serializedVersion: 2
     m_Bits: 4294967295
