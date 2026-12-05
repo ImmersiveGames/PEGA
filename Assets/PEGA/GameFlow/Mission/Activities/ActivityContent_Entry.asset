@@ -19,5 +19,5 @@ MonoBehaviour:
     sceneName: Activity_EntryContent
     requiredness: 10
     loadMode: 0
-    releasePolicy: 0
-  description: Placeholder content scene owned by the Entrada Activity.
+    releasePolicy: 1
+  description: Contains the Activity-scoped Entry menu; kept loaded through the Route and hidden outside Activity_Entry.
