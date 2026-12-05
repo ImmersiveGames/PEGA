@@ -378,3 +378,11 @@ Esta diretriz vale para os sistemas do PEGA, inclusive quando não pertencem ao 
 **Efeito sobre a produção:** na Etapa 5 de PP-37, o primeiro incremento do confronto [#93](https://trello.com/c/BbLpynTw) é comprovar a ação de Atacar e a identificação legítima de um impacto. Queda de itens, nocaute, captura automática de NPC e recuperação do Player são incrementos posteriores da prova mínima. A prova intermediária de captura automática não substitui o contrato de transporte e entrega à prisão exigido pelo MVP final.
 
 **Preservação histórica:** menções a salto nas decisões e estimativas anteriores (incluindo PP-36) documentam o escopo à época, **não** uma capacidade ainda vigente. Salto livre está cancelado, sem ser tratado como entregue. A esquiva e a transposição contextual de obstáculos continuam sujeitas aos requisitos pertinentes do GDD. Não atualizar provas históricas como se tivessem sido executadas novamente.
+
+## 15. PP-38 — Ações do Player com DUMMY antes da autonomia NPC (2026-12-04)
+
+**Decisão vigente:** a etapa atual fecha as ações do Player e suas respostas imediatas usando DUMMY como alvo NonPlayer sem GOAP. A ausência de autonomia ou GOAP no DUMMY não bloqueia uma ação cujo owner é o Player. Depois dessa etapa, evoluir as Actions e a autonomia dos NPCs e então compor DUMMY como NPC de produção.
+
+**Aplicação a custódia:** a interação do Player que coloca um NPC incapacitado sob custódia é uma ação Player-side deste corte. Pode ser implementada e demonstrada agora no DUMMY; não comprova integração com GOAP, transporte, entrega ou captura final.
+
+**Relação com PP-37:** esta decisão é uma exceção delimitada ao item 5 de PP-37 para a ação de custódia pertencente ao Player. Preserva a sequência das ações autônomas NPC, composição conjunta da perseguição e expansão do ciclo completo de captura. Não autoriza antecipar o GOAP, transformar o DUMMY em NPC de produção ou declarar captura final antes da entrega na prisão.

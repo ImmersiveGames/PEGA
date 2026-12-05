@@ -107,6 +107,9 @@ GameObject:
   - component: {fileID: 5608833591934032877}
   - component: {fileID: 8794761169686924573}
   - component: {fileID: 1043676228625898111}
+  - component: {fileID: 516745233940615951}
+  - component: {fileID: 7090416105322806048}
+  - component: {fileID: 5351186698831112671}
   m_Layer: 0
   m_Name: DUMMY_Target_PlayerTackle_TEMP
   m_TagString: Untagged
@@ -271,6 +274,47 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Prototypes.CombatDummies.PegaCombatDummyIncapacitationFeedback
   incapacitatedColor: {r: 1, g: 0, b: 0, a: 1}
+--- !u!114 &516745233940615951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3204728364808151837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a517da3a8044fb9a4e63c43cbbd048f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.ObjectEntry.ObjectEntryDeclaration
+  objectEntryId: pega.prototype.npc.combat.target.custody
+  requiredness: 10
+--- !u!114 &7090416105322806048
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3204728364808151837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a0dda60b57c4e04eacf468e548a4a1e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: PEGA.Interactions.Core::PEGA.Interactions.Core.PegaObjectEntryInteractionAggregator
+  offers:
+  - action: {fileID: 5351186698831112671}
+    participants: 1
+--- !u!114 &5351186698831112671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3204728364808151837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7517fb1f07de4084b9853dadcde52548, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Interactions.Runtime.ObjectEntry.PegaObjectEntryCustodyAction
 --- !u!1001 &2477895223139596192
 PrefabInstance:
   m_ObjectHideFlags: 0

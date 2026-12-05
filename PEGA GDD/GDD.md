@@ -3,8 +3,8 @@
 **Projeto:** `PEGA`
 **Tipo de documento:** Game Design Document
 **Status:** Fonte de verdade ativa para as regras e arquitetura de gameplay
-**Versão:** 0.14.1
-**Última atualização:** 2026-11-02
+**Versão:** 0.14.4
+**Última atualização:** 2026-12-04
 
 ---
 
@@ -507,16 +507,18 @@ O jogador pode pegar itens físicos do chão e do armazenamento, soltá-los no c
 **Motivo:** a única perda possível de um item é ele sair do cenário com um larápio que escapou. Isso mantém todo item sempre disputável e simplifica pontuação, feedback e comportamento da IA.
 :::
 
-### Restrições ao transportar larápios
+### Custódia, transporte e captura de NPCs
 
 :::decision
-**Decisão:** transportar um larápio é uma dificuldade baseada em restrição de ações, não em redução de velocidade.
+**Decisão:** a custódia começa quando o Player interage com um NPC que já está incapacitado. A interação é imediata e só fica disponível na fase Incapacitated, depois da sequência de queda. Ao entrar em custódia, o NPC deixa de estar incapacitado, não pode voltar à ação e permanece visível e parado no local até ser carregado. A regra se aplica a todos os NPCs, não a Players.
 
-Enquanto carrega um larápio incapacitado, o jogador mantém sua velocidade normal. Os itens que já estavam em seu inventário permanecem lá, mas sua manipulação fica bloqueada. O larápio transportado não ocupa capacidade de inventário. O Player **não pode atacar, esquivar ou usar interações comuns**; pode continuar se movendo, soltar o larápio e concluir a detenção na área apropriada.
+O **temporizador de recuperação** conta enquanto o NPC está incapacitado no chão, antes de entrar em custódia. No momento da interação, é suspenso e preserva o tempo restante. Se o NPC for solto antes da prisão, esse tempo é retomado sem reiniciar. Custódia e transporte são estados intermediários, não captura final.
 
-O **temporizador de recuperação** do larápio conta enquanto permanece incapacitado no chão, **é suspenso durante o transporte** e **retoma o tempo restante, sem reiniciar**, se for solto antes da prisão. Transportar não equivale a capturar: somente a **entrega contextual explícita** na área válida da prisão conclui a captura, atribui o estado **Capturado** e retira definitivamente o larápio do assalto. A entrada na área, sem interação, não conclui a captura.
+Enquanto carrega um NPC incapacitado, o Player mantém sua velocidade normal. Os itens que já estavam em seu inventário permanecem lá, mas sua manipulação fica bloqueada. O NPC transportado não ocupa capacidade de inventário. O Player **não pode atacar, esquivar ou usar interações comuns**; pode continuar se movendo, soltar o NPC e concluir a detenção na área apropriada.
 
-Essa restrição cria custo de oportunidade: durante o transporte, o jogador fica menos capaz de responder aos demais larápios, e no cooperativo o segundo jogador pode assumir proteção e interceptação.
+Somente a **entrega contextual explícita** na área válida da prisão conclui a captura, atribui o estado **Capturado** e retira definitivamente o NPC do assalto. A entrada na área, sem interação, não conclui a captura.
+
+Essa restrição cria custo de oportunidade durante o transporte; no cooperativo, o segundo Player pode assumir proteção e interceptação.
 :::
 
 ## Câmera e apresentação
@@ -1226,9 +1228,10 @@ Pendências abaixo não revogam regras já aprovadas. Seu detalhamento deve ante
 | Spawn Seguro | Área técnica protegida fora do gameplay normal onde uma leva é criada antes de sua entrada garantida no cenário. |
 | Confrontando | Comportamento em que um larápio enfrenta outro ator para atender a um objetivo concreto; não é uma reação aleatória a dano. |
 | Habilidade especial | Comportamento próprio de um arquétipo acionado por condições explícitas; não depende de uma barra universal de SP. |
-| Incapacitado | Estado temporário em que o larápio não pode agir e pode ser colocado sob custódia antes de se recuperar. |
-| Em transporte | Estado de um larápio incapacitado sob custódia de um jogador a caminho da sala de detenção. |
-| Detido / Capturado | Resolução final em que o larápio foi entregue à sala de detenção. Incapacitação e transporte são estados intermediários, não capturas concluídas. |
+| Incapacitado | Estado temporário em que um Actor não pode agir; NPCs podem ser colocados sob custódia pelo Player antes de se recuperar. |
+| Sob custódia | Estado de NPC iniciado pela interação imediata do Player com um NPC na fase Incapacitated; o timer de recuperação fica pausado e o NPC aguarda visível e parado até o transporte. Não equivale à captura final. |
+| Em transporte | Estado de um NPC sob custódia que está sendo carregado por um Player a caminho da sala de detenção. |
+| Detido / Capturado | Resolução final em que o NPC foi entregue à sala de detenção. Incapacitação, custódia e transporte são estados intermediários, não capturas concluídas. |
 | Cancelled | Resultado explícito de Action cuja execução foi encerrada pelo plano ou proprietário; progresso é descartado e reservas são liberadas. |
 
 ## Documentos relacionados
@@ -1250,6 +1253,7 @@ Pendências abaixo não revogam regras já aprovadas. Seu detalhamento deve ante
 
 | Versão | Data | Alteração |
 |---|---|---|
+| 0.14.4 | 2026-12-04 | Definida custódia imediata de qualquer NPC incapacitado pela interação do Player, com timer pausado antes do transporte e captura final mantida na entrega à prisão. |
 | 0.14.3 | 2026-11-16 | Definida proteção configurável de 0,8 s após recuperação para Player e NPC; controles voltam antes do fim da proteção e impactos não produzem consequências durante a janela. |
 | 0.14.2 | 2026-11-13 | Separados os comandos Interagir (`B`) e Atacar; retirado o salto livre; preservados ataque direcional e transposições contextuais. |
 | 0.14.1 | 2026-11-03 | Registrados os nomes em inglês da gangue Os Trapalhões do Crime e de seus quatro arquétipos, com convenção de nomes para assets Unity. |

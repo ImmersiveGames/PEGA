@@ -17,7 +17,8 @@ namespace PEGA.Actors.Runtime
         Active = 10,
         Knockdown = 20,
         Incapacitated = 30,
-        Recovery = 40
+        Recovery = 40,
+        InCustody = 50
     }
 
     /// <summary>
@@ -57,6 +58,7 @@ namespace PEGA.Actors.Runtime
             CurrentPhase == PegaActorCombatPhase.Incapacitated;
         public bool CanBeAssisted => IsIncapacitated;
         public bool CanAct => CurrentPhase == PegaActorCombatPhase.Active;
+        public bool CanEnterCustody => CurrentPhase == PegaActorCombatPhase.Incapacitated;
 
         public bool IsAttackProtected(double nowSeconds) =>
             IsFinite(nowSeconds) && nowSeconds < _protectedUntilSeconds;
@@ -112,6 +114,15 @@ namespace PEGA.Actors.Runtime
             _protectedUntilSeconds = Math.Max(
                 _protectedUntilSeconds,
                 nowSeconds + _recoveryProtectionDurationSeconds);
+            return true;
+        }
+
+        internal bool TryEnterCustody()
+        {
+            if (!CanEnterCustody)
+                return false;
+
+            CurrentPhase = PegaActorCombatPhase.InCustody;
             return true;
         }
 

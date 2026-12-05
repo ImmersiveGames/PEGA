@@ -76,6 +76,11 @@ namespace PEGA.Actors.Runtime
         public bool CanAttack => _model != null && _model.CanAct;
         public bool CanInteract => _model != null && _model.CanAct;
         public bool CanBeAssisted => _model != null && _model.CanBeAssisted;
+        public bool IsInCustody => _participationState != null && _participationState.IsInCustody;
+        public bool CanEnterCustody =>
+            isActiveAndEnabled && gameObject.activeInHierarchy &&
+            _model != null && _model.CanEnterCustody &&
+            _participationState != null && _participationState.IsParticipating;
         public bool IsSeatedIncapacitated => CurrentPhase == PegaActorCombatPhase.Incapacitated;
         public float SeatedIncapacitationDurationSeconds => incapacitationDurationSeconds;
         public float SeatedIncapacitationRemainingSeconds =>
@@ -282,6 +287,16 @@ namespace PEGA.Actors.Runtime
             timer.Stop();
         }
 
+        private void PauseTimer(CountdownTimer timer)
+        {
+            if (timer == null)
+                return;
+
+            _combatTimerScheduler?.Unregister(timer);
+            if (timer.IsRunning)
+                timer.Pause();
+        }
+
         private void OnKnockbackDelayElapsed()
         {
             StopTimer(_knockbackDelayTimer);
@@ -331,6 +346,48 @@ namespace PEGA.Actors.Runtime
                 "Actor completed recovery and can act again.",
                 LogFields.Field("actorRoot", gameObject.name),
                 LogFields.Field("protectionSeconds", recoveryProtectionDurationSeconds));
+        }
+
+        public bool TryEnterCustody(out string diagnostic)
+        {
+            diagnostic = string.Empty;
+            if (!CanEnterCustody)
+            {
+                diagnostic = "Only an active Actor in the seated incapacitated phase can enter custody.";
+                return false;
+            }
+
+            float remainingRecoverySeconds = _incapacitationTimer != null
+                ? Mathf.Clamp(_incapacitationTimer.RemainingSeconds, 0f, incapacitationDurationSeconds)
+                : 0f;
+            PegaActorCombatPhase previousPhase = _model.CurrentPhase;
+
+            if (!_model.TryEnterCustody())
+            {
+                diagnostic = "The combat phase changed before custody could begin.";
+                return false;
+            }
+
+            if (!_participationState.TryMarkInCustody())
+            {
+                diagnostic = "The Actor participation state could not enter custody.";
+                return false;
+            }
+
+            PauseTimer(_incapacitationTimer);
+            StopTimer(_knockbackDelayTimer);
+            StopTimer(_knockdownToSeatedTimer);
+            StopTimer(_recoveryTimer);
+            _hasQueuedKnockback = false;
+            IncapacitationEnded?.Invoke(this);
+
+            _log?.Info(
+                "Actor entered custody and its recovery countdown was paused.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("previousPhase", previousPhase),
+                LogFields.Field("phase", _model.CurrentPhase),
+                LogFields.Field("remainingRecoverySeconds", remainingRecoverySeconds));
+            return true;
         }
 
         public PegaActorCombatOutcome ReceiveAttack(PegaActorCombatModel attacker)

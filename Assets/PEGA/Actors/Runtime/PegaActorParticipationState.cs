@@ -9,20 +9,36 @@ namespace PEGA.Actors.Runtime
         [System.NonSerialized]
         private bool _isCaptured;
 
+        [System.NonSerialized]
+        private bool _isInCustody;
+
         public bool IsCaptured => _isCaptured;
+        public bool IsInCustody => _isInCustody;
 
-        public bool IsParticipating => isActiveAndEnabled && gameObject.activeInHierarchy && !_isCaptured;
+        public bool IsParticipating =>
+            isActiveAndEnabled && gameObject.activeInHierarchy && !_isCaptured && !_isInCustody;
 
-        internal bool TryMarkCaptured()
+        internal bool TryMarkInCustody()
         {
-            if (_isCaptured || !isActiveAndEnabled || !gameObject.activeInHierarchy)
+            if (_isCaptured || _isInCustody || !isActiveAndEnabled || !gameObject.activeInHierarchy)
             {
                 return false;
             }
 
-            _isCaptured = true;
+            _isInCustody = true;
             return true;
         }
 
+        internal bool TryMarkCaptured()
+        {
+            if (!_isInCustody || _isCaptured || !isActiveAndEnabled || !gameObject.activeInHierarchy)
+            {
+                return false;
+            }
+
+            _isInCustody = false;
+            _isCaptured = true;
+            return true;
+        }
     }
 }
