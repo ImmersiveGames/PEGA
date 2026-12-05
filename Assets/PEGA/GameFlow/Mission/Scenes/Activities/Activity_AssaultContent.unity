@@ -132,6 +132,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1354698012}
     m_Modifications:
+    - target: {fileID: 516745233940615951, guid: 54a9cb3432bc5dc47bfa299bca7391bd, type: 3}
+      propertyPath: objectEntryId
+      value: pega.prototype.npc.combat.target.custody.instance03
+      objectReference: {fileID: 0}
     - target: {fileID: 1672901587662967825, guid: 54a9cb3432bc5dc47bfa299bca7391bd, type: 3}
       propertyPath: actorId
       value: actor.596395c505574a8baa2707f500b598e4
@@ -198,6 +202,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1354698012}
     m_Modifications:
+    - target: {fileID: 516745233940615951, guid: 54a9cb3432bc5dc47bfa299bca7391bd, type: 3}
+      propertyPath: objectEntryId
+      value: pega.prototype.npc.combat.target.custody.instance01
+      objectReference: {fileID: 0}
     - target: {fileID: 1672901587662967825, guid: 54a9cb3432bc5dc47bfa299bca7391bd, type: 3}
       propertyPath: actorId
       value: actor.312de09d786440f08bbfbad9e7b2d5a6
@@ -353,6 +361,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1354698012}
     m_Modifications:
+    - target: {fileID: 516745233940615951, guid: 54a9cb3432bc5dc47bfa299bca7391bd, type: 3}
+      propertyPath: objectEntryId
+      value: pega.prototype.npc.combat.target.custody.instance02
+      objectReference: {fileID: 0}
     - target: {fileID: 3204728364808151837, guid: 54a9cb3432bc5dc47bfa299bca7391bd, type: 3}
       propertyPath: m_Name
       value: DUMMY_Target_PlayerTackle_TEMP

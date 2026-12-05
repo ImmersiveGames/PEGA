@@ -65,6 +65,7 @@ namespace PEGA.Actors.Runtime
         public event Action<PegaActorCombatState, PegaActorCombatOutcome> ImpactReceived;
         public event Action<PegaActorCombatState> SeatedIncapacitationStarted;
         public event Action<PegaActorCombatState> IncapacitationEnded;
+        public event Action<PegaActorCombatState> CustodyStarted;
 
         public PegaActorCombatModel Model => _model;
         public PegaActorCombatPhase CurrentPhase => _model != null
@@ -380,6 +381,7 @@ namespace PEGA.Actors.Runtime
             StopTimer(_recoveryTimer);
             _hasQueuedKnockback = false;
             IncapacitationEnded?.Invoke(this);
+            CustodyStarted?.Invoke(this);
 
             _log?.Info(
                 "Actor entered custody and its recovery countdown was paused.",

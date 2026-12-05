@@ -274,6 +274,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.Prototypes.CombatDummies.PegaCombatDummyIncapacitationFeedback
   incapacitatedColor: {r: 1, g: 0, b: 0, a: 1}
+  custodyColor: {r: 0.05, g: 0.72, b: 1, a: 1}
 --- !u!114 &516745233940615951
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -17,6 +17,10 @@ namespace PEGA.Prototypes.CombatDummies
         [Tooltip("Color shown by this prototype dummy while its Actor is incapacitated.")]
         private Color incapacitatedColor = Color.red;
 
+        [SerializeField]
+        [Tooltip("Color shown by this prototype dummy while its Actor is in custody.")]
+        private Color custodyColor = new Color(0.05f, 0.72f, 1f, 1f);
+
         private PegaActorCombatState _combatState;
         private Renderer[] _renderers;
         private MaterialPropertyBlock[] _defaultPropertyBlocks;
@@ -45,7 +49,9 @@ namespace PEGA.Prototypes.CombatDummies
             _combatState.IncapacitationStarted += OnIncapacitationStarted;
             _combatState.IncapacitationEnded -= OnIncapacitationEnded;
             _combatState.IncapacitationEnded += OnIncapacitationEnded;
-            SetIncapacitated(_combatState.IsIncapacitated);
+            _combatState.CustodyStarted -= OnCustodyStarted;
+            _combatState.CustodyStarted += OnCustodyStarted;
+            ApplyVisualState();
         }
 
         private void OnDisable()
@@ -54,21 +60,28 @@ namespace PEGA.Prototypes.CombatDummies
             {
                 _combatState.IncapacitationStarted -= OnIncapacitationStarted;
                 _combatState.IncapacitationEnded -= OnIncapacitationEnded;
+                _combatState.CustodyStarted -= OnCustodyStarted;
             }
 
-            SetIncapacitated(false);
+            RestoreRendererDefaults();
         }
 
         private void OnIncapacitationStarted(PegaActorCombatState combatState)
         {
             if (combatState == _combatState)
-                SetIncapacitated(true);
+                ApplyVisualState();
         }
 
         private void OnIncapacitationEnded(PegaActorCombatState combatState)
         {
             if (combatState == _combatState)
-                SetIncapacitated(false);
+                ApplyVisualState();
+        }
+
+        private void OnCustodyStarted(PegaActorCombatState combatState)
+        {
+            if (combatState == _combatState)
+                ApplyVisualState();
         }
 
         private void CacheRendererDefaults()
@@ -108,9 +121,22 @@ namespace PEGA.Prototypes.CombatDummies
             return 0;
         }
 
-        private void SetIncapacitated(bool incapacitated)
+        private void ApplyVisualState()
         {
-            if (_renderers == null || _defaultPropertyBlocks == null || _colorProperties == null)
+            bool inCustody = _combatState != null && _combatState.IsInCustody;
+            bool incapacitated = !inCustody && _combatState != null && _combatState.IsIncapacitated;
+
+            if (inCustody)
+                SetStatusColor(custodyColor);
+            else if (incapacitated)
+                SetStatusColor(incapacitatedColor);
+            else
+                RestoreRendererDefaults();
+        }
+
+        private void SetStatusColor(Color color)
+        {
+            if (_renderers == null || _colorProperties == null)
                 return;
 
             for (int index = 0; index < _renderers.Length; index++)
@@ -119,7 +145,7 @@ namespace PEGA.Prototypes.CombatDummies
                 if (targetRenderer == null)
                     continue;
 
-                if (!incapacitated || _colorProperties[index] == 0)
+                if (_colorProperties[index] == 0)
                 {
                     targetRenderer.SetPropertyBlock(_defaultPropertyBlocks[index]);
                     continue;
@@ -127,8 +153,21 @@ namespace PEGA.Prototypes.CombatDummies
 
                 MaterialPropertyBlock activeBlock = new MaterialPropertyBlock();
                 targetRenderer.GetPropertyBlock(activeBlock);
-                activeBlock.SetColor(_colorProperties[index], incapacitatedColor);
+                activeBlock.SetColor(_colorProperties[index], color);
                 targetRenderer.SetPropertyBlock(activeBlock);
+            }
+        }
+
+        private void RestoreRendererDefaults()
+        {
+            if (_renderers == null || _defaultPropertyBlocks == null)
+                return;
+
+            for (int index = 0; index < _renderers.Length; index++)
+            {
+                Renderer targetRenderer = _renderers[index];
+                if (targetRenderer != null)
+                    targetRenderer.SetPropertyBlock(_defaultPropertyBlocks[index]);
             }
         }
     }
