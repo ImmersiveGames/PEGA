@@ -512,11 +512,11 @@ O jogador pode pegar itens físicos do chão e do armazenamento, soltá-los no c
 :::decision
 **Decisão:** a custódia começa quando o Player interage com um NPC que já está incapacitado. A interação é imediata e só fica disponível na fase Incapacitated, depois da sequência de queda. Ao entrar em custódia, o NPC deixa de estar incapacitado, não pode voltar à ação e permanece visível e parado no local até ser carregado. A regra se aplica a todos os NPCs, não a Players.
 
-O **temporizador de recuperação** conta enquanto o NPC está incapacitado no chão, antes de entrar em custódia. No momento da interação, é suspenso e preserva o tempo restante. Se o NPC for solto antes da prisão, esse tempo é retomado sem reiniciar. Custódia e transporte são estados intermediários, não captura final.
+O **temporizador de recuperação** conta enquanto o NPC está incapacitado no chão, antes de entrar em custódia. Ao entrar em custódia, o temporizador é suspenso e não volta a contar automaticamente, mesmo que o NPC seja solto fora da prisão. Ele permanece visível, parado e em custódia. Uma futura ação de aliado poderá devolvê-lo à ação; esse resgate não faz parte da etapa atual. Custódia e transporte são estados intermediários, não captura final.
 
-Enquanto carrega um NPC incapacitado, o Player mantém sua velocidade normal. Os itens que já estavam em seu inventário permanecem lá, mas sua manipulação fica bloqueada. O NPC transportado não ocupa capacidade de inventário. O Player **não pode atacar, esquivar ou usar interações comuns**; pode continuar se movendo, soltar o NPC e concluir a detenção na área apropriada.
+O Player pode carregar **um NPC por vez**, sem ocupar capacidade do inventário. Enquanto carrega, mantém a velocidade normal, mas não pode atacar, esquivar ou usar interações comuns. Pode mover-se e usar **Interagir** para soltar o NPC. Os itens que já estavam em seu inventário permanecem lá, mas sua manipulação fica bloqueada.
 
-Somente a **entrega contextual explícita** na área válida da prisão conclui a captura, atribui o estado **Capturado** e retira definitivamente o NPC do assalto. A entrada na área, sem interação, não conclui a captura.
+Somente soltar o NPC por meio de **Interagir** dentro da área válida da prisão conclui a captura. A própria soltura na área atribui o estado **Capturado**; o NPC permanece visível na prisão, definitivamente fora do assalto, e não pode ser resgatado ou retornar à ação. Entrar na região carregando o NPC não conclui a captura; soltá-lo fora também não.
 
 Essa restrição cria custo de oportunidade durante o transporte; no cooperativo, o segundo Player pode assumir proteção e interceptação.
 :::
