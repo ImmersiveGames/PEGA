@@ -5,7 +5,6 @@ using UnityEngine;
 namespace PEGA.Interactions.Core
 {
     /// <summary>Shared eligibility and execution lifecycle for an Object Entry operation.</summary>
-
     public abstract class PegaObjectInteractionAction : MonoBehaviour
     {
         private static long _nextExecutionId;
@@ -16,6 +15,8 @@ namespace PEGA.Interactions.Core
         public abstract string DisplayName { get; }
 
         public bool IsExecuting => _activeExecutionId != 0;
+        /// <summary>Whether discovery authority must remain valid throughout this action execution.</summary>
+        protected virtual bool RequiresCurrentAuthorityDuringExecution => true;
 
         public event Action<long, PegaObjectInteractionExecutionStatus, string> ExecutionCompleted;
 
@@ -87,13 +88,16 @@ namespace PEGA.Interactions.Core
                 return;
             }
 
-            if (!_activeRequest.TryValidateCurrentAuthority(out string diagnostic))
+            if (RequiresCurrentAuthorityDuringExecution)
             {
-                CompleteExecution(
-                    _activeExecutionId,
-                    PegaObjectInteractionExecutionStatus.Failed,
-                    diagnostic);
-                return;
+                if (!_activeRequest.TryValidateCurrentAuthority(out string diagnostic))
+                {
+                    CompleteExecution(
+                        _activeExecutionId,
+                        PegaObjectInteractionExecutionStatus.Failed,
+                        diagnostic);
+                    return;
+                }
             }
 
             TickExecution(_activeRequest, _activeExecutionId);

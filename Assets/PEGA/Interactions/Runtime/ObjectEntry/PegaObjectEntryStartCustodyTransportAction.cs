@@ -15,6 +15,10 @@ namespace PEGA.Interactions.Runtime.ObjectEntry
 
         public override string DisplayName => "Drag to Prison";
 
+        // Starting transport consumes the discovery occurrence by disabling the target controller.
+        // The synchronous commit is authoritative; no later discovery check should turn it into failure.
+        protected override bool RequiresCurrentAuthorityDuringExecution => false;
+
         protected override bool CanExecute(
             PegaObjectInteractionRequest request,
             out string diagnostic)

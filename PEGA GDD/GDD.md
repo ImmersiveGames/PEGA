@@ -607,9 +607,10 @@ A Resistência deve possuir feedback visual legível — barra, segmentos, ícon
 |---|---|
 | Normal | Personagem livre para se mover e agir. |
 | Carregando | Personagem segura item ou outro personagem. |
-| Caído / Incapacitado | Actor temporariamente incapaz de se mover, atacar e interagir após ser neutralizado. O temporizador de cada Actor conta enquanto está no chão; para larápios, pausa durante o transporte e retoma o tempo restante quando solto antes da prisão. Ainda não está capturado. |
+| Caído / Incapacitado | Actor temporariamente incapaz de se mover, atacar e interagir após ser neutralizado. O temporizador corre enquanto permanece no chão, antes da custódia. Ainda não está sob custódia nem capturado. |
+| Sob custódia | NPC que saiu do estado incapacitado após a ação do Player. Permanece visível, parado e fora de ação; a recuperação fica suspensa e não retoma ao ser solto fora da prisão. Só uma ação futura de aliado pode reativá-lo. Ainda não está capturado. |
 | Protegido após recuperação | Actor que já recuperou movimento, ataque e interação, mas ignora impactos de ataque durante uma janela temporária após se levantar. |
-| Em transporte | Larápio incapacitado sob custódia de um jogador, com recuperação suspensa, a caminho da sala de detenção; ainda não está capturado. |
+| Em transporte | NPC sob custódia sendo arrastado por um jogador até a sala de detenção, com recuperação suspensa; ainda não está capturado. |
 | Detido / Capturado | Larápio entregue à sala de detenção. Sua captura está concluída e ele deixa definitivamente o assalto. |
 | Escapou | Larápio que deixou o cenário por uma rota de fuga. Ele deixa definitivamente o assalto sem ser capturado. |
 | Escondido | Personagem usa objeto ou cenário para ocultação. |

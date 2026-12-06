@@ -8,7 +8,7 @@
 
 **Tech Stack:** Unity C#, Input System, existing PEGA Object Entry interactions, CharacterController, Unity CLI for asset authoring and compilation.
 
-**Spec:** [Approved Quick Design](../specs/player-custody-transport-2026-12-05.md)
+**Approved design source:** [PEGA GDD — Custódia, transporte e captura de NPCs](../../../PEGA%20GDD/GDD.md)
 
 ## Global Constraints
 
