@@ -4,6 +4,7 @@ using Immersive.Framework.PlayerParticipation;
 using Immersive.Framework.ObjectEntry;
 using Immersive.Logging.Loggers;
 using Immersive.Logging.Records;
+using PEGA.Attacks.Runtime.Player;
 using PEGA.Diagnostics;
 using PEGA.Interactions.Core;
 using PEGA.Interactions.Runtime.Actor;
@@ -52,10 +53,13 @@ namespace PEGA.Interactions.Runtime.Player
         private PEGAActorObjectInteractionMechanic _interactionMechanic;
         private PegaPlayerObjectEntrySelectionSource _selectionSource;
         private PegaPlayerCustodyTransportMechanic _custodyTransportMechanic;
+        private PegaPlayerAttackIntentSource _attackIntentSource;
         private ScopedLogger _log;
         private string _lastDiagnostic = string.Empty;
         private bool _hasLoggedGameplayInputAvailability;
         private bool _lastGameplayInputAvailable;
+        // Requires a fresh Interact press after the carry-start press has been released.
+        private bool _interactReleaseArmedWhileCarrying;
 
         public event Action<PegaPlayerObjectEntryActionChoiceRequest> ActionChoiceRequested;
 
@@ -68,6 +72,7 @@ namespace PEGA.Interactions.Runtime.Player
             _interactionMechanic = GetComponent<PEGAActorObjectInteractionMechanic>();
             _selectionSource = GetComponent<PegaPlayerObjectEntrySelectionSource>();
             _custodyTransportMechanic = GetComponent<PegaPlayerCustodyTransportMechanic>();
+            _attackIntentSource = GetComponent<PegaPlayerAttackIntentSource>();
             _log = PegaLogging.CreateScopedLogger<PEGAPlayerObjectEntryInteractionIntentSource>(
                 LogCategory,
                 gameObject.name);
@@ -110,14 +115,70 @@ namespace PEGA.Interactions.Runtime.Player
                 return;
             }
 
-            if (!wasPressed)
+            bool isCarrying = _custodyTransportMechanic != null &&
+                _custodyTransportMechanic.IsCarrying;
+            if (!isCarrying)
             {
-                return;
+                _interactReleaseArmedWhileCarrying = false;
+                if (!wasPressed)
+                    return;
             }
-
-            if (_custodyTransportMechanic != null && _custodyTransportMechanic.IsCarrying)
+            else
             {
                 PendingActionChoice = null;
+                if (!_interactReleaseArmedWhileCarrying)
+                {
+                    if (!_inputReader.TryIsPressed(interactAction, out bool interactIsPressed))
+                    {
+                        ReportInputFailure(_inputReader.Diagnostic);
+                        return;
+                    }
+
+                    if (interactIsPressed)
+                        return;
+
+                    _interactReleaseArmedWhileCarrying = true;
+                    _log?.Debug(
+                        "Player Interact release was armed after the transport-start press was released.",
+                        LogFields.Field("actorRoot", gameObject.name),
+                        LogFields.Field("inputAction", GetInteractActionName()));
+                    return;
+                }
+
+                if (!wasPressed)
+                    return;
+
+                // Read Attack from the same active PlayerInput map used by the Player attack source.
+                // A failed Attack read must fail closed so it can never accidentally release the Actor.
+                if (_attackIntentSource == null)
+                {
+                    ReportCarryInputFailure("The Player Actor does not have a Player Attack Intent Source.");
+                    return;
+                }
+
+                if (!_attackIntentSource.TryWasAttackPressedThisFrame(
+                    out bool attackWasPressed,
+                    out string attackDiagnostic))
+                {
+                    ReportCarryInputFailure(string.IsNullOrWhiteSpace(attackDiagnostic)
+                        ? "The current Player Attack action could not be read."
+                        : attackDiagnostic);
+                    return;
+                }
+
+                if (attackWasPressed)
+                {
+                    _log?.Info(
+                        "Player Interact release was ignored because Attack was also pressed this frame.",
+                        LogFields.Field("actorRoot", gameObject.name),
+                        LogFields.Field("targetRoot", _custodyTransportMechanic.CarriedActorRoot != null
+                            ? _custodyTransportMechanic.CarriedActorRoot.name
+                            : "<missing>"),
+                        LogFields.Field("attackAction", _attackIntentSource.AttackActionName),
+                        LogFields.Field("interactAction", GetInteractActionName()));
+                    return;
+                }
+
                 GameObject carriedActor = _custodyTransportMechanic.CarriedActorRoot;
                 if (_custodyTransportMechanic.TryRelease(out bool wasCaptured, out string releaseDiagnostic))
                 {
@@ -126,6 +187,9 @@ namespace PEGA.Interactions.Runtime.Player
                         "Player Interact released the carried Actor.",
                         LogFields.Field("actorRoot", gameObject.name),
                         LogFields.Field("targetRoot", carriedActor != null ? carriedActor.name : "<missing>"),
+                        LogFields.Field("inputAction", GetInteractActionName()),
+                        LogFields.Field("attackAction", _attackIntentSource.AttackActionName),
+                        LogFields.Field("attackWasPressedThisFrame", attackWasPressed),
                         LogFields.Field("captured", wasCaptured));
                 }
                 else
@@ -140,6 +204,7 @@ namespace PEGA.Interactions.Runtime.Player
 
                 return;
             }
+
             _lastDiagnostic = string.Empty;
             string selectionDiagnostic = _selectionSource != null
                 ? _selectionSource.BuildInputDiagnosticSummary()
@@ -311,6 +376,24 @@ namespace PEGA.Interactions.Runtime.Player
             }
 
             return false;
+        }
+
+        private void ReportCarryInputFailure(string diagnostic)
+        {
+            if (string.IsNullOrWhiteSpace(diagnostic) ||
+                string.Equals(_lastDiagnostic, diagnostic, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _lastDiagnostic = diagnostic;
+            _log?.Error(
+                "Player could not safely release the carried Actor because Attack input was unavailable.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("attackAction", _attackIntentSource != null
+                    ? _attackIntentSource.AttackActionName
+                    : "<missing>"),
+                LogFields.Field("diagnostic", diagnostic));
         }
 
         private void ReportInputFailure(string diagnostic)

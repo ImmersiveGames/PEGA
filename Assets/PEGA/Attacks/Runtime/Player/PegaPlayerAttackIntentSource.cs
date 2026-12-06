@@ -87,6 +87,40 @@ namespace PEGA.Attacks.Runtime.Player
             return true;
         }
 
+        internal string AttackActionName => attackActionName;
+
+        /// <summary>
+        /// Reads the Attack press synchronously from PlayerInput's current action map.
+        /// </summary>
+        internal bool TryWasAttackPressedThisFrame(out bool wasPressed, out string diagnostic)
+        {
+            wasPressed = false;
+            diagnostic = string.Empty;
+            if (!_isConfigured || !isActiveAndEnabled)
+            {
+                diagnostic = "Player attack intent source is not configured or active.";
+                return false;
+            }
+
+            if (_inputReader == null || !_inputReader.RuntimeGameplayAvailable)
+            {
+                diagnostic = _inputReader != null
+                    ? _inputReader.Diagnostic
+                    : "Player gameplay input reader is unavailable.";
+                return false;
+            }
+
+            if (!TryResolveAttackAction(out InputAction action, out diagnostic))
+            {
+                ReportInputFailure(diagnostic);
+                return false;
+            }
+
+            _lastDiagnostic = string.Empty;
+            wasPressed = action.WasPressedThisFrame();
+            return true;
+        }
+
         private bool TryResolveAttackAction(out InputAction action, out string diagnostic)
         {
             action = null;
