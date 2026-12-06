@@ -2,6 +2,7 @@ using Immersive.Framework.PlayerParticipation;
 using Immersive.Logging.Loggers;
 using Immersive.Logging.Records;
 using PEGA.Diagnostics;
+using PEGA.Interactions.Runtime.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,6 +21,7 @@ namespace PEGA.Attacks.Runtime.Player
 
         private PlayerGameplayInputReader _inputReader;
         private PlayerInput _playerInput;
+        private PegaPlayerCustodyTransportMechanic _custodyTransportMechanic;
         private InputActionMap _boundActionMap;
         private InputAction _attackAction;
         private ScopedLogger _log;
@@ -30,6 +32,7 @@ namespace PEGA.Attacks.Runtime.Player
         {
             _inputReader = GetComponent<PlayerGameplayInputReader>();
             _playerInput = GetComponentInParent<PlayerInput>();
+            _custodyTransportMechanic = GetComponent<PegaPlayerCustodyTransportMechanic>();
             _log = PegaLogging.CreateScopedLogger<PegaPlayerAttackIntentSource>(LogCategory, gameObject.name);
             _isConfigured = _inputReader != null && _playerInput != null &&
                 !string.IsNullOrWhiteSpace(attackActionName);
@@ -54,6 +57,21 @@ namespace PEGA.Attacks.Runtime.Player
             intent = PegaActorAttackIntent.None;
             if (!_isConfigured || !isActiveAndEnabled || !_inputReader.RuntimeGameplayAvailable)
                 return false;
+            if (_custodyTransportMechanic != null && _custodyTransportMechanic.IsCarrying)
+            {
+                if (TryResolveAttackAction(out InputAction carryingAttackAction, out _) &&
+                    carryingAttackAction.WasPressedThisFrame())
+                {
+                    _log.Info(
+                        "Player Attack intent was blocked while carrying an Actor.",
+                        LogFields.Field("actorRoot", gameObject.name),
+                        LogFields.Field("carriedActor", _custodyTransportMechanic.CarriedActorRoot != null
+                            ? _custodyTransportMechanic.CarriedActorRoot.name
+                            : "<missing>"));
+                }
+
+                return true;
+            }
             if (!TryResolveAttackAction(out InputAction action, out string diagnostic))
             {
                 ReportInputFailure(diagnostic);

@@ -51,6 +51,7 @@ namespace PEGA.Interactions.Runtime.Player
         private PlayerGameplayInputReader _inputReader;
         private PEGAActorObjectInteractionMechanic _interactionMechanic;
         private PegaPlayerObjectEntrySelectionSource _selectionSource;
+        private PegaPlayerCustodyTransportMechanic _custodyTransportMechanic;
         private ScopedLogger _log;
         private string _lastDiagnostic = string.Empty;
         private bool _hasLoggedGameplayInputAvailability;
@@ -66,6 +67,7 @@ namespace PEGA.Interactions.Runtime.Player
             _inputReader = GetComponent<PlayerGameplayInputReader>();
             _interactionMechanic = GetComponent<PEGAActorObjectInteractionMechanic>();
             _selectionSource = GetComponent<PegaPlayerObjectEntrySelectionSource>();
+            _custodyTransportMechanic = GetComponent<PegaPlayerCustodyTransportMechanic>();
             _log = PegaLogging.CreateScopedLogger<PEGAPlayerObjectEntryInteractionIntentSource>(
                 LogCategory,
                 gameObject.name);
@@ -113,6 +115,31 @@ namespace PEGA.Interactions.Runtime.Player
                 return;
             }
 
+            if (_custodyTransportMechanic != null && _custodyTransportMechanic.IsCarrying)
+            {
+                PendingActionChoice = null;
+                GameObject carriedActor = _custodyTransportMechanic.CarriedActorRoot;
+                if (_custodyTransportMechanic.TryRelease(out bool wasCaptured, out string releaseDiagnostic))
+                {
+                    _lastDiagnostic = string.Empty;
+                    _log?.Info(
+                        "Player Interact released the carried Actor.",
+                        LogFields.Field("actorRoot", gameObject.name),
+                        LogFields.Field("targetRoot", carriedActor != null ? carriedActor.name : "<missing>"),
+                        LogFields.Field("captured", wasCaptured));
+                }
+                else
+                {
+                    _lastDiagnostic = releaseDiagnostic;
+                    _log?.Warning(
+                        "Player Interact could not release the carried Actor.",
+                        LogFields.Field("actorRoot", gameObject.name),
+                        LogFields.Field("targetRoot", carriedActor != null ? carriedActor.name : "<missing>"),
+                        LogFields.Field("diagnostic", releaseDiagnostic));
+                }
+
+                return;
+            }
             _lastDiagnostic = string.Empty;
             string selectionDiagnostic = _selectionSource != null
                 ? _selectionSource.BuildInputDiagnosticSummary()
@@ -195,6 +222,11 @@ namespace PEGA.Interactions.Runtime.Player
         {
             executionId = 0;
             diagnostic = string.Empty;
+            if (_custodyTransportMechanic != null && _custodyTransportMechanic.IsCarrying)
+            {
+                diagnostic = "The Player cannot start a normal Object Entry action while carrying an Actor.";
+                return false;
+            }
             if (choice == null || action == null || choice.Candidate == null ||
                 _selectionSource == null || _selectionSource.CurrentSelection == null ||
                 _selectionSource.CurrentSelection.Occurrence != choice.Candidate.Occurrence ||

@@ -1,15 +1,17 @@
+using Immersive.Logging.Loggers;
+using Immersive.Logging.Records;
 using PEGA.Actors.Runtime;
+using PEGA.Diagnostics;
 using UnityEngine;
 
 namespace PEGA.Prototypes.CombatDummies
 {
-    /// <summary>
-    /// Temporarily tints a combat dummy while its Actor is incapacitated.
-    /// </summary>
+    /// <summary>Shows incapacitated, custody, and captured status on a combat dummy.</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PegaActorCombatState))]
     public sealed class PegaCombatDummyIncapacitationFeedback : MonoBehaviour
     {
+        private const string LogCategory = "PEGA.Gameplay.CombatDummy.Feedback";
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorProperty = Shader.PropertyToID("_Color");
 
@@ -18,16 +20,20 @@ namespace PEGA.Prototypes.CombatDummies
         private Color incapacitatedColor = Color.red;
 
         [SerializeField]
-        [Tooltip("Color shown by this prototype dummy while its Actor is in custody.")]
+        [Tooltip("Color shown by this prototype dummy while its Actor is in custody or captured.")]
         private Color custodyColor = new Color(0.05f, 0.72f, 1f, 1f);
 
         private PegaActorCombatState _combatState;
+        private ScopedLogger _log;
         private Renderer[] _renderers;
         private MaterialPropertyBlock[] _defaultPropertyBlocks;
         private int[] _colorProperties;
 
         private void Awake()
         {
+            _log = PegaLogging.CreateScopedLogger<PegaCombatDummyIncapacitationFeedback>(
+                LogCategory,
+                gameObject.name);
             _combatState = GetComponent<PegaActorCombatState>();
             CacheRendererDefaults();
         }
@@ -39,9 +45,9 @@ namespace PEGA.Prototypes.CombatDummies
 
             if (_combatState == null)
             {
-                Debug.LogWarning(
-                    "[PEGA Combat Dummy] Incapacitation feedback requires PegaActorCombatState on the same object.",
-                    this);
+                _log?.Warning(
+                    "Combat dummy feedback requires a combat state on the same Actor root.",
+                    LogFields.Field("actorRoot", gameObject.name));
                 return;
             }
 
@@ -51,6 +57,8 @@ namespace PEGA.Prototypes.CombatDummies
             _combatState.IncapacitationEnded += OnIncapacitationEnded;
             _combatState.CustodyStarted -= OnCustodyStarted;
             _combatState.CustodyStarted += OnCustodyStarted;
+            _combatState.CaptureCompleted -= OnCaptureCompleted;
+            _combatState.CaptureCompleted += OnCaptureCompleted;
             ApplyVisualState();
         }
 
@@ -61,6 +69,7 @@ namespace PEGA.Prototypes.CombatDummies
                 _combatState.IncapacitationStarted -= OnIncapacitationStarted;
                 _combatState.IncapacitationEnded -= OnIncapacitationEnded;
                 _combatState.CustodyStarted -= OnCustodyStarted;
+                _combatState.CaptureCompleted -= OnCaptureCompleted;
             }
 
             RestoreRendererDefaults();
@@ -79,6 +88,12 @@ namespace PEGA.Prototypes.CombatDummies
         }
 
         private void OnCustodyStarted(PegaActorCombatState combatState)
+        {
+            if (combatState == _combatState)
+                ApplyVisualState();
+        }
+
+        private void OnCaptureCompleted(PegaActorCombatState combatState)
         {
             if (combatState == _combatState)
                 ApplyVisualState();
@@ -123,7 +138,8 @@ namespace PEGA.Prototypes.CombatDummies
 
         private void ApplyVisualState()
         {
-            bool inCustody = _combatState != null && _combatState.IsInCustody;
+            bool inCustody = _combatState != null &&
+                (_combatState.IsInCustody || _combatState.IsCaptured);
             bool incapacitated = !inCustody && _combatState != null && _combatState.IsIncapacitated;
 
             if (inCustody)

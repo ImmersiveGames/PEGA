@@ -5,7 +5,7 @@ using UnityEngine;
 namespace PEGA.Interactions.Core
 {
     /// <summary>Shared eligibility and execution lifecycle for an Object Entry operation.</summary>
-    [DisallowMultipleComponent]
+
     public abstract class PegaObjectInteractionAction : MonoBehaviour
     {
         private static long _nextExecutionId;

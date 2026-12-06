@@ -66,6 +66,9 @@ namespace PEGA.Actors.Runtime
         public event Action<PegaActorCombatState> SeatedIncapacitationStarted;
         public event Action<PegaActorCombatState> IncapacitationEnded;
         public event Action<PegaActorCombatState> CustodyStarted;
+        public event Action<PegaActorCombatState> TransportStarted;
+        public event Action<PegaActorCombatState> TransportEnded;
+        public event Action<PegaActorCombatState> CaptureCompleted;
 
         public PegaActorCombatModel Model => _model;
         public PegaActorCombatPhase CurrentPhase => _model != null
@@ -78,6 +81,8 @@ namespace PEGA.Actors.Runtime
         public bool CanInteract => _model != null && _model.CanAct;
         public bool CanBeAssisted => _model != null && _model.CanBeAssisted;
         public bool IsInCustody => _participationState != null && _participationState.IsInCustody;
+        public bool IsBeingCarried => _participationState != null && _participationState.IsBeingCarried;
+        public bool IsCaptured => _participationState != null && _participationState.IsCaptured;
         public bool CanEnterCustody =>
             isActiveAndEnabled && gameObject.activeInHierarchy &&
             _model != null && _model.CanEnterCustody &&
@@ -389,6 +394,100 @@ namespace PEGA.Actors.Runtime
                 LogFields.Field("previousPhase", previousPhase),
                 LogFields.Field("phase", _model.CurrentPhase),
                 LogFields.Field("remainingRecoverySeconds", remainingRecoverySeconds));
+            return true;
+        }
+
+        public bool TryBeginTransport(out string diagnostic)
+        {
+            diagnostic = string.Empty;
+            if (!isActiveAndEnabled || !gameObject.activeInHierarchy || _participationState == null ||
+                !_participationState.IsInCustody || _participationState.IsCaptured ||
+                _participationState.IsBeingCarried)
+            {
+                diagnostic = "Only an Actor in custody that is not already carried can begin transport.";
+                _log?.Warning(
+                    "Actor transport could not begin because the Actor was not available in custody.",
+                    LogFields.Field("actorRoot", gameObject.name),
+                    LogFields.Field("diagnostic", diagnostic));
+                return false;
+            }
+
+            if (!_participationState.TryBeginTransport())
+            {
+                diagnostic = "The Actor participation state changed before transport could begin.";
+                return false;
+            }
+
+            TransportStarted?.Invoke(this);
+            _log?.Info(
+                "Actor transport began while recovery remained paused.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("phase", CurrentPhase));
+            return true;
+        }
+
+        public bool TryEndTransport(out string diagnostic)
+        {
+            diagnostic = string.Empty;
+            if (!isActiveAndEnabled || !gameObject.activeInHierarchy || _participationState == null ||
+                !_participationState.IsInCustody || !_participationState.IsBeingCarried ||
+                _participationState.IsCaptured)
+            {
+                diagnostic = "Only an Actor currently being carried in custody can be released.";
+                _log?.Warning(
+                    "Actor transport could not end because the Actor was not being carried.",
+                    LogFields.Field("actorRoot", gameObject.name),
+                    LogFields.Field("diagnostic", diagnostic));
+                return false;
+            }
+
+            if (!_participationState.TryEndTransport())
+            {
+                diagnostic = "The Actor participation state changed before transport could end.";
+                return false;
+            }
+
+            TransportEnded?.Invoke(this);
+            _log?.Info(
+                "Actor was released and remains in custody with recovery paused.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("phase", CurrentPhase));
+            return true;
+        }
+
+        public bool TryCompleteCapture(out string diagnostic)
+        {
+            diagnostic = string.Empty;
+            if (!isActiveAndEnabled || !gameObject.activeInHierarchy || _participationState == null ||
+                !_participationState.IsInCustody || !_participationState.IsBeingCarried ||
+                _participationState.IsCaptured)
+            {
+                diagnostic = "Only the carried Actor in custody can complete capture on release.";
+                _log?.Warning(
+                    "Actor capture could not complete because the Actor was not being carried in custody.",
+                    LogFields.Field("actorRoot", gameObject.name),
+                    LogFields.Field("diagnostic", diagnostic));
+                return false;
+            }
+
+            if (!_participationState.TryMarkCaptured())
+            {
+                diagnostic = "The Actor participation state changed before capture could complete.";
+                return false;
+            }
+
+            PauseTimer(_incapacitationTimer);
+            StopTimer(_knockbackDelayTimer);
+            StopTimer(_knockdownToSeatedTimer);
+            StopTimer(_recoveryTimer);
+            _hasQueuedKnockback = false;
+            CaptureCompleted?.Invoke(this);
+            _log?.Info(
+                "Actor was permanently captured and will remain out of the assault.",
+                LogFields.Field("actorRoot", gameObject.name),
+                LogFields.Field("isCaptured", _participationState.IsCaptured),
+                LogFields.Field("isInCustody", _participationState.IsInCustody),
+                LogFields.Field("phase", CurrentPhase));
             return true;
         }
 
