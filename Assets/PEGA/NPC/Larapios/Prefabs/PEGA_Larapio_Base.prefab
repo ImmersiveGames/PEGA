@@ -1,0 +1,457 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6445925055120260335
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5723870432338184394}
+  - component: {fileID: 1071199099549360151}
+  - component: {fileID: 7038878473581227274}
+  m_Layer: 0
+  m_Name: Attack Hitbox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5723870432338184394
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445925055120260335}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1704412252241705664}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1071199099549360151
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445925055120260335}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 1.4, y: 1.8, z: 1.4}
+  m_Center: {x: 0, y: 1, z: 0.8}
+--- !u!114 &7038878473581227274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445925055120260335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96d13bb2e8864df687c8447702c4c370, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Attacks.Runtime.PegaActorAttackVolume
+--- !u!1 &8340824506938653388
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1704412252241705664}
+  - component: {fileID: 5402648137813277010}
+  - component: {fileID: 8146126770606836088}
+  - component: {fileID: 6002264069897905100}
+  - component: {fileID: 5879710890065405797}
+  - component: {fileID: 4125107677345514491}
+  - component: {fileID: 7715648836912836220}
+  - component: {fileID: 9027966918511339454}
+  - component: {fileID: 8491207399902412652}
+  - component: {fileID: 7125702019276749454}
+  - component: {fileID: 7057893880335604955}
+  - component: {fileID: 104301140051711423}
+  - component: {fileID: 7358249550156308646}
+  - component: {fileID: 8661407664357899381}
+  m_Layer: 0
+  m_Name: PEGA_Larapio_Base
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1704412252241705664
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1949472718111193685}
+  - {fileID: 5723870432338184394}
+  - {fileID: 1366322536244119840}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5402648137813277010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 948998c06f7b4e4488258471eee4f6e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.Actors.ActorDeclaration
+  actorId: actor.larapio.striped.base
+  actorKind: 20
+  actorRole: 20
+  displayName: "Lar\xE1pio Listrado"
+  reason: actor.declaration.larapio.production
+--- !u!114 &8146126770606836088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 497580d5233f47d08bacebd1228037aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.Actors.ActorOccurrencePublication
+  actorDeclaration: {fileID: 5402648137813277010}
+  compositionMount: {fileID: 0}
+--- !u!114 &6002264069897905100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33f064e2022a49fc96f9cb3d6a5b3ab8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Actors.Runtime.PegaActorParticipationState
+--- !u!114 &5879710890065405797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c4816ea4134be5a92b9f081b23c7d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Actors.Runtime.PegaActorCombatState
+  attackCapacity: 1
+  resistance: 1
+  knockbackDelaySeconds: 0.2
+  knockdownToSeatedDurationSeconds: 4.65
+  incapacitationDurationSeconds: 3
+  recoveryDurationSeconds: 1.4667
+  recoveryProtectionDurationSeconds: 0.8
+  showTargetHitAreaWhenUnselected: 1
+--- !u!143 &4125107677345514491
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2.75
+  m_Radius: 0.35
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.05
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 1.375, z: 0}
+--- !u!114 &7715648836912836220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a517da3a8044fb9a4e63c43cbbd048f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.ObjectEntry.ObjectEntryDeclaration
+  objectEntryId: pega.npc.larapio.striped.base
+  requiredness: 10
+--- !u!114 &9027966918511339454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a0dda60b57c4e04eacf468e548a4a1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PEGA.Interactions.Core::PEGA.Interactions.Core.PegaObjectEntryInteractionAggregator
+  offers:
+  - action: {fileID: 8491207399902412652}
+    participants: 1
+  - action: {fileID: 7125702019276749454}
+    participants: 1
+--- !u!114 &8491207399902412652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7517fb1f07de4084b9853dadcde52548, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Interactions.Runtime.ObjectEntry.PegaObjectEntryCustodyAction
+--- !u!114 &7125702019276749454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57b9f6d93dccd0f449db9da3465a5903, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Interactions.Runtime.ObjectEntry.PegaObjectEntryStartCustodyTransportAction
+--- !u!114 &7057893880335604955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de045063a42c4e8e843635c0879da4b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.Actors.ActorOccurrenceQueryBinding
+--- !u!114 &104301140051711423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf0e53e93444bb0a0b956bc99df7381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Attacks.Runtime.PegaActorAttackMechanic
+  intentSource: {fileID: 0}
+  windupDurationSeconds: 0.3
+  activeDurationSeconds: 0.18
+  recoveryDurationSeconds: 0.72
+  knockbackDistanceMeters: 0.65
+  knockbackDurationSeconds: 0.22
+  showRegionWhenUnselected: 1
+  impactDebugDisplayDurationSeconds: 1.5
+--- !u!114 &7358249550156308646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 435fa03258ef6fc48a38f857fcbe6ee3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Interactions.Runtime.PegaActorPhysicalInventory
+  capacity: 5
+  carriedItemAnchorOffset: {x: 0, y: 1.15, z: 0}
+  carriedItemSpacingMeters: 0.25
+  dropVerticalSpeedMetersPerSecond: 4
+  dropHorizontalSpeedMetersPerSecond: 2.5
+  dropSpinSpeedDegreesPerSecond: 720
+--- !u!114 &8661407664357899381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340824506938653388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b792ccae17acc42824ed731d29b41c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.Interactions.Runtime.Actor.PEGAActorObjectInteractionMechanic
+  participant: 2
+--- !u!1001 &170466181026286280
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1704412252241705664}
+    m_Modifications:
+    - target: {fileID: 610401430687787224, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_Name
+      value: Seated Incapacitation Meter
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+--- !u!4 &1949472718111193685 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1824086548184772765, guid: 0d2a4aa74871beb4790ce8a097ae75bd, type: 3}
+  m_PrefabInstance: {fileID: 170466181026286280}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &6702009535786456304
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1704412252241705664}
+    m_Modifications:
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9033077371627172117, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+      propertyPath: m_Name
+      value: Visual
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+--- !u!4 &1366322536244119840 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5761358682812325328, guid: 880e0271e6b3a04499315da6a674a36a, type: 3}
+  m_PrefabInstance: {fileID: 6702009535786456304}
+  m_PrefabAsset: {fileID: 0}

@@ -17,7 +17,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.immersive.composition": "0.1.0",
+        "com.immersive.composition": "0.1.0-preview.3",
         "com.immersive.foundation": "0.2.3",
         "com.immersive.logging": "0.2.4",
         "com.unity.cinemachine": "3.1.7",
@@ -25,19 +25,19 @@
         "com.unity.ugui": "2.6.0"
       }
     },
-    "com.immersivegames.face-system": {
-      "version": "https://github.com/ImmersiveGames/com.immersivegames.face-system.git",
-      "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "66c0ae7d977466ec98abed1bb9703c9ec2bf6266"
-    },
     "com.immersive.logging": {
       "version": "0.2.4",
       "depth": 1,
       "source": "registry",
       "dependencies": {},
       "url": "https://package.openupm.com"
+    },
+    "com.immersivegames.face-system": {
+      "version": "https://github.com/ImmersiveGames/com.immersivegames.face-system.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "66c0ae7d977466ec98abed1bb9703c9ec2bf6266"
     },
     "com.unity.burst": {
       "version": "2.0.0",
