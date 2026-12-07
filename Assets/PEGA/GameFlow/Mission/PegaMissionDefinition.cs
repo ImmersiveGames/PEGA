@@ -1,4 +1,5 @@
 using Immersive.Framework.Authoring;
+using Immersive.Framework.ObjectEntry;
 using UnityEngine;
 
 namespace PEGA.GameFlow.Mission
@@ -15,6 +16,10 @@ namespace PEGA.GameFlow.Mission
 
         [SerializeField]
         private string displayName = string.Empty;
+
+        [Header("Main Objective")]
+        [SerializeField, Tooltip("Identity of the mission relic. Its location is set by the scenario or Preparation.")]
+        private ObjectEntryIdReference relicId;
 
         [Header("Phase Durations")]
         [SerializeField, Min(0.1f), Tooltip("Preparation phase duration in seconds.")]
@@ -42,6 +47,11 @@ namespace PEGA.GameFlow.Mission
         public string MissionId => missionId;
 
         public string DisplayName => displayName;
+
+        public bool TryGetRelicId(out ObjectEntryId itemId) => relicId.TryGetObjectEntryId(out itemId);
+
+        public bool IsRelic(ObjectEntryId itemId) =>
+            itemId.IsValid && TryGetRelicId(out ObjectEntryId configuredId) && configuredId.Equals(itemId);
 
         public float PreparationDurationSeconds => preparationDurationSeconds;
 

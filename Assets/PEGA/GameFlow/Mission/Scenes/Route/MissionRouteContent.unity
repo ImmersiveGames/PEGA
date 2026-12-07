@@ -137,6 +137,7 @@ GameObject:
   - component: {fileID: 9300000203}
   - component: {fileID: 9300000205}
   - component: {fileID: 9300000204}
+  - component: {fileID: 9300000206}
   m_Layer: 0
   m_Name: PEGA Mission Runtime
   m_TagString: Untagged
@@ -1046,6 +1047,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d6b6cb5d42f4a51a9ef783229af13a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Immersive.Framework.Runtime::Immersive.Framework.ObjectEntry.ObjectEntryOccurrenceQueryBinding
+--- !u!114 &9300000206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80665280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a94b6b3db9d44c3b8339b699e7900a93, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PEGA.GameFlow.Mission.PegaMissionRelicRuntime
+  missionFlow: {fileID: 80665281}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

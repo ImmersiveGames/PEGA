@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PEGA.GameFlow.Mission.PegaMissionDefinition
   missionId: pega.mission.warehouse.demo
   displayName: "Armaz\xE9m \u2014 Demo"
+  relicId:
+    objectEntryIdText: pega.demo.item.pickup.lower
   preparationDurationSeconds: 5
   assaultDurationSeconds: 600
   escapeDurationSeconds: 5
